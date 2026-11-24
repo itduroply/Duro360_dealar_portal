@@ -10,21 +10,8 @@ function titleCase(label) {
   return label.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-// Matches Tailwind's `lg` breakpoint, where the sidebar stops being a
-// slide-in drawer and sits next to the page.
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
-/**
- * Shared header + page frame for both Console layouts (AdminLayout,
- * SuperAdminLayout) -- previously duplicated whole. Only the label, the nav
- * items and the base path differ between the two; everything visual is
- * identical by design so the Admin Console and Super Admin Console read as
- * the same product. The sidebar is components/Sidebar/Sidebar.jsx (see
- * sidebarConfig.js for which items each role gets); the top bar is
- * components/Header/Header.jsx. `headerTitle` replaces the console name in the
- * top bar only; `profilePath` turns the user menu into a profile icon that
- * links to that page.
- */
 export default function ConsoleLayout({ consoleLabel, headerTitle, profilePath, basePath, navItems, outletContext }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

@@ -3,17 +3,16 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { roleHome } from '../../routes/roleHome.js';
 import LoginForm from './components/LoginForm.jsx';
-import DealerBrandPanel from './components/DealerBrandPanel.jsx';
-import duroplyLogo from '../../assets/duroply-logo.png';
-import loginBrandBg from '../../assets/login-brand-bg.jpg';
+import AnniversaryLogo from './components/AnniversaryLogo.jsx';
+import teamClimb from '../../assets/login-team-climb.png';
 
 // Dealer login page (/login), for Dealers only. Employees and Admins sign
 // in through the separate employee-frontend app. Both apps use the same
 // Supabase backend.
 //
-// Layout: same as the original shared Login page. Wood-grain photo behind,
-// brand statement on the left (components/DealerBrandPanel.jsx), white
-// sign-in card on the right. On mobile they stack.
+// Layout: cream story panel on the left (team climbing to the flag), plain
+// sign-in panel on the right. Colours follow the Employee portal login.
+// On mobile they stack and the artwork is hidden.
 export default function DealerLogin() {
   const { loginDealer } = useAuth();
   const navigate = useNavigate();
@@ -42,28 +41,45 @@ export default function DealerLogin() {
   }
 
   return (
-    <div
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-gray-950 bg-cover bg-left px-4 py-10"
-      style={{ backgroundImage: `url(${loginBrandBg})` }}
-    >
-      {/* The dark wood-grain photo is shown as it is. A
-          light shade on the left keeps the brand text readable; on mobile,
-          where the photo's white side is cropped away, the shade covers the
-          whole screen. */}
-      <div className="pointer-events-none absolute inset-0 bg-gray-950/55 md:bg-transparent md:bg-gradient-to-r md:from-gray-950/60 md:via-gray-950/15 md:to-transparent" />
+    <div className="grid min-h-dvh bg-[#F6ECD6] lg:h-dvh lg:grid-cols-[56fr_44fr] lg:overflow-hidden">
+      {/* Story panel */}
+      <aside className="flex min-h-0 flex-col px-6 pb-6 pt-8 sm:px-12 lg:px-[4.5rem] lg:pt-14">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 lg:gap-x-12">
+          <AnniversaryLogo className="h-28 shrink-0 lg:h-32" />
 
-      <div className="relative z-10 flex w-full max-w-6xl flex-col gap-10 md:flex-row md:items-center md:justify-between md:gap-16 md:px-8">
-        <DealerBrandPanel />
+          <h1 className="font-['Jost'] text-5xl font-bold leading-[0.95] tracking-tight lg:text-[clamp(3rem,5vw,5rem)]">
+            <span className="block text-[#C8B99A]">We Grow</span>
+            <span className="block text-[#ED1C24]">Together</span>
+          </h1>
+        </div>
+        <p className="mt-5 max-w-sm text-base leading-relaxed text-[#3A3128] lg:text-lg">
+          Stronger partners. Better business.
+          <br />
+          A brighter tomorrow.
+        </p>
 
-        {/* White sign-in card with an accent-colored stripe on top. */}
-        <div className="w-full animate-fade-in-up overflow-hidden rounded-2xl bg-white shadow-2xl shadow-gray-950/40 ring-1 ring-black/5 md:w-[42%] md:max-w-md">
-          <div className="h-1 bg-accent-stripe" aria-hidden="true" />
-          <div className="px-7 py-9 sm:px-10">
-            <img src={duroplyLogo} alt="DUROPLY" className="h-7 w-auto md:h-8" />
-            <div className="mt-1.5 text-[11px] font-semibold tracking-[0.3em] text-brand-500">EXCLUSIVE</div>
+        <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end overflow-hidden lg:-mx-[4.5rem] lg:flex">
+          <img
+            src={teamClimb}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none h-full max-h-full w-full select-none object-contain object-bottom"
+          />
+        </div>
+      </aside>
 
-            <h1 className="mt-8 text-title-sm font-semibold text-gray-800">Welcome Back</h1>
-            <p className="mb-7 mt-2 text-sm text-gray-500">Sign in to access your account</p>
+      {/* Sign-in panel */}
+      <main className="flex flex-col bg-[#FDFCF9] px-6 pb-8 pt-8 sm:px-12 lg:px-[4.5rem] lg:pt-14 xl:px-[6rem]">
+        <div className="mx-auto flex w-full max-w-[490px] flex-1 flex-col animate-fade-in-up">
+          <AnniversaryLogo className="h-28 lg:h-32" />
+
+          <div className="my-auto py-8">
+            <h2 className="font-['Jost'] text-4xl font-semibold tracking-tight text-[#34445A]">Welcome Back</h2>
+            <p className="mb-8 mt-3 text-lg leading-snug text-[#2A3A4F]">
+              Sign in to your account and continue
+              <br />
+              your journey with us.
+            </p>
 
             <LoginForm
               email={email}
@@ -77,8 +93,18 @@ export default function DealerLogin() {
               onSubmit={handleSubmit}
             />
           </div>
+
+          <div className="flex items-center gap-4 text-sm tracking-wide text-[#A99A7D]">
+            <span className="h-px flex-1 bg-[#DCCFB4]" aria-hidden="true" />
+            <span>People</span>
+            <span aria-hidden="true">•</span>
+            <span>Process</span>
+            <span aria-hidden="true">•</span>
+            <span>Progress</span>
+            <span className="h-px flex-1 bg-[#DCCFB4]" aria-hidden="true" />
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
