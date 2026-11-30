@@ -44,9 +44,9 @@ export default function DealerLogin() {
     <div className="grid min-h-dvh bg-[#F6ECD6] lg:h-dvh lg:grid-cols-[56fr_44fr] lg:overflow-hidden">
       {/* Story panel */}
       <aside className="flex min-h-0 flex-col px-6 pb-6 pt-8 sm:px-12 lg:px-[4.5rem] lg:pt-14">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 lg:gap-x-12">
-          <AnniversaryLogo className="h-28 shrink-0 lg:h-32" />
+        <AnniversaryLogo className="h-20 lg:h-24" />
 
+        <div className="mt-5">
           <h1 className="font-['Jost'] text-5xl font-bold leading-[0.95] tracking-tight lg:text-[clamp(3rem,5vw,5rem)]">
             <span className="block text-[#C8B99A]">We Grow</span>
             <span className="block text-[#ED1C24]">Together</span>
@@ -58,12 +58,13 @@ export default function DealerLogin() {
           A brighter tomorrow.
         </p>
 
-        <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end overflow-hidden lg:-mx-[4.5rem] lg:flex">
+        <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end lg:-mx-[4.5rem] lg:flex">
+          {/* Scaled up from the bottom edge; the empty sky at the top may rise into the space beside the text. */}
           <img
             src={teamClimb}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none h-full max-h-full w-full select-none object-contain object-bottom"
+            className="pointer-events-none h-full max-h-full w-full origin-bottom scale-[1.15] select-none object-contain object-bottom"
           />
         </div>
       </aside>
@@ -71,8 +72,6 @@ export default function DealerLogin() {
       {/* Sign-in panel */}
       <main className="flex flex-col bg-[#FDFCF9] px-6 pb-8 pt-8 sm:px-12 lg:px-[4.5rem] lg:pt-14 xl:px-[6rem]">
         <div className="mx-auto flex w-full max-w-[490px] flex-1 flex-col animate-fade-in-up">
-          <AnniversaryLogo className="h-28 lg:h-32" />
-
           <div className="my-auto py-8">
             <h2 className="font-['Jost'] text-4xl font-semibold tracking-tight text-[#34445A]">Welcome Back</h2>
             <p className="mb-8 mt-3 text-lg leading-snug text-[#2A3A4F]">

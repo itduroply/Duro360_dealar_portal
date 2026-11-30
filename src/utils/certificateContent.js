@@ -101,7 +101,7 @@ export const ANNEXURE_A = [
   duro('Duro Pumaply', null),
   duro('Durobord', null),
   duro('Duro Plus', null),
-  { ...duro('Duro Door - Flush Door', null), match: 'durodoor' },
+  { ...duro('Duro Door - Flush Door', null), match: 'durodoor', alt: 'durodoorflushdoor' },
   duro('Duroply', null),
   duro('Duro Flex', null),
   duro('Duro Nature\'s Signature', null),
@@ -114,6 +114,7 @@ export const ANNEXURE_A = [
   duro('Duro HDMMR', 15, '1X Money Back'),
   duro('Duro Mac', 11),
   duro('Duro MacDoor', 11),
+  tower('Tower Board & Ply (710)', 11),
   tower('Tower Board & Ply', 11),
   tower('Tower Door', 11),
   tower('Tower Solitare', 11),
@@ -131,7 +132,7 @@ const squash = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, 
 export function annexureRowsFor(items) {
   return (items || [])
     .map((item, i) => {
-      const hit = ANNEXURE_A.findIndex((a) => a.match === squash(item.brand));
+      const hit = ANNEXURE_A.findIndex((a) => a.match === squash(item.brand) || a.alt === squash(item.brand));
       const row = hit >= 0 ? ANNEXURE_A[hit] : null;
       return {
         order: hit >= 0 ? hit : ANNEXURE_A.length + i,

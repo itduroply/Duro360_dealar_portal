@@ -24,9 +24,9 @@ const emptyForm = () => ({
   invoice_no: '', invoice_date: todayIso(), invoice_value: '',
 });
 
-// There is one certificate type now: Duro Guarantee. Tower Warranty is no
-// longer issued from the portal.
-const PROGRAM = 'DURO_GUARANTEE';
+// A certificate covers one program: Duro Guarantee or Tower Warranty. The
+// dealer picks the program, then the brands of that program.
+const DEFAULT_PROGRAM = 'DURO_GUARANTEE';
 
 function CheckIcon({ className = 'h-3 w-3' }) {
   return (
@@ -47,9 +47,10 @@ function UploadIcon() {
 
 // One group per term ("LIFETIME GUARANTEE", "21 YEARS GUARANTEE"), with a
 // tile per brand. Groups keep the brand list's order, as on the old portal.
-function BrandPicker({ products, selected, onToggle }) {
+function BrandPicker({ products, program, selected, onToggle }) {
   const groups = [];
-  for (const p of products.filter((x) => x.program === PROGRAM)) {
+  const kind = program === 'TOWER_WARRANTY' ? 'Warranty' : 'Guarantee';
+  for (const p of products.filter((x) => x.program === program)) {
     const label = termLabel(p.term_years);
     let g = groups.find((x) => x.label === label);
     if (!g) groups.push((g = { label, items: [] }));
@@ -61,7 +62,7 @@ function BrandPicker({ products, selected, onToggle }) {
       {groups.map((g) => (
         <div key={g.label}>
           <div className="mb-3 flex items-center gap-3">
-            <p className="text-theme-xs font-semibold uppercase tracking-wider text-gray-500">{g.label} Guarantee</p>
+            <p className="text-theme-xs font-semibold uppercase tracking-wider text-gray-500">{g.label} {kind}</p>
             <span className="h-px flex-1 bg-gray-100" aria-hidden="true" />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -214,7 +215,7 @@ const PIN_RE = /^[1-9]\d{5}$/;
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
 const SECTIONS = [
-  { n: 1, id: 'sec-brands', icon: 'schemes', title: 'Brands sold', hint: 'Pick every Duro brand on this invoice.' },
+  { n: 1, id: 'sec-brands', icon: 'schemes', title: 'Brands sold',  },
   { n: 2, id: 'sec-type', icon: 'users', title: 'Customer type', hint: 'Who is buying from you.' },
   { n: 3, id: 'sec-consumer', icon: 'profile', title: 'Consumer’s detail', hint: 'The consumer named on your invoice.' },
   { n: 4, id: 'sec-dealer', icon: 'invoices', title: 'Dealer’s detail', hint: 'Your invoice to this consumer.' },
@@ -352,6 +353,7 @@ export default function IssueCertificate() {
   const { dealer } = useDealerPortal();
   const [products, setProducts] = useState([]);
   const [loadError, setLoadError] = useState('');
+  const [program, setProgram] = useState(DEFAULT_PROGRAM);
   const [productIds, setProductIds] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [idProof, setIdProof] = useState(null);
@@ -381,18 +383,25 @@ export default function IssueCertificate() {
   const activeStep = Math.max(0, SECTIONS.findIndex((_, i) => !isDone(i)));
   const allDone = SECTIONS.every((_, i) => isDone(i));
 
-  const meta = PROGRAMS[PROGRAM];
+  const meta = PROGRAMS[program];
   const preview = useMemo(
     () => ({
       ...form,
-      program: PROGRAM,
+      program,
       dealer_name: dealer.name,
       dealer_code: dealer.code,
       items: products.filter((p) => productIds.includes(p.id)),
       issued_on: todayIso(),
     }),
-    [form, dealer.name, dealer.code, products, productIds]
+    [form, program, dealer.name, dealer.code, products, productIds]
   );
+
+  // Brands belong to one program, so switching program clears the picks.
+  const chooseProgram = (key) => {
+    if (key === program) return;
+    setProgram(key);
+    setProductIds([]);
+  };
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const digits = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value.replace(/\D/g, '') }));
@@ -467,7 +476,7 @@ export default function IssueCertificate() {
     try {
       await warrantyApi.submit({
         ...form,
-        program: PROGRAM,
+        program,
         invoice_value: Number(form.invoice_value),
         productIds,
         dealerCode: dealer.code,
@@ -489,8 +498,7 @@ export default function IssueCertificate() {
     <div>
       <PageHeader
         title="Register a Purchase"
-        description="Create a Duro Guarantee certificate for your customer, within 1 month of your invoice."
-      />
+        />
 
       {submitted ? (
         <SubmittedCard program={meta} onAnother={reset} />
@@ -524,7 +532,22 @@ export default function IssueCertificate() {
               )}
 
               <FormSection section={SECTIONS[0]} missing={missing(0)}>
-                <BrandPicker products={products} selected={productIds} onToggle={toggleProduct} />
+                <div className="mb-5 inline-flex rounded-xl border border-gray-200 bg-gray-25 p-1" role="group" aria-label="Certificate type">
+                  {Object.values(PROGRAMS).map((p) => (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => chooseProgram(p.key)}
+                      aria-pressed={program === p.key}
+                      className={`rounded-lg px-4 py-2 text-theme-sm font-medium transition-all ${
+                        program === p.key ? 'bg-white text-gray-900 shadow-theme-xs ring-1 ring-brand-500' : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+                <BrandPicker products={products} program={program} selected={productIds} onToggle={toggleProduct} />
                 {shown('brands') && <p className="mt-3 text-theme-xs text-error-500">{shown('brands')}</p>}
               </FormSection>
 
