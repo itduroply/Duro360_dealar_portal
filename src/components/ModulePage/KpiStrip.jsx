@@ -14,7 +14,7 @@ const TONES = {
  * mobile) instead of a row of large separate boxes.
  *
  *   <KpiStrip items={[{ label: 'Total Orders', icon: 'orders', tone: 'brand' },
- *                     { label: 'Order Value', unit: 'Rs Lacs', value: 12 }]} />
+ *                     { label: 'Order Value', unit: 'Rs in Lakh', value: 12 }]} />
  *
  * `icon` is a sidebar key from components/Sidebar/navIcons.jsx. `value`
  * falls back to "—" while there is no data; numbers count up from 0 and the

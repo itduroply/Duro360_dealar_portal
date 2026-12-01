@@ -52,56 +52,43 @@ export default function DealerLogin() {
             <span className="block text-[#ED1C24]">Together</span>
           </h1>
         </div>
-        <p className="mt-5 max-w-sm text-base leading-relaxed text-[#3A3128] lg:text-lg">
+        <p className="relative z-10 mt-5 max-w-sm text-base leading-relaxed text-[#3A3128] lg:text-lg">
           Stronger partners. Better business.
           <br />
           A brighter tomorrow.
         </p>
 
-        <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end lg:-mx-[4.5rem] lg:flex">
-          {/* Scaled up from the bottom edge; the empty sky at the top may rise into the space beside the text. */}
+        <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end justify-center lg:-mx-[4.5rem] lg:flex">
+          {/* Shown whole (no scaling or clipping), anchored to the bottom edge. */}
           <img
             src={teamClimb}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none h-full max-h-full w-full origin-bottom scale-[1.15] select-none object-contain object-bottom"
+            className="pointer-events-none h-full max-h-full w-full select-none object-contain object-bottom"
           />
         </div>
       </aside>
 
       {/* Sign-in panel */}
-      <main className="flex flex-col bg-[#FDFCF9] px-6 pb-8 pt-8 sm:px-12 lg:px-[4.5rem] lg:pt-14 xl:px-[6rem]">
-        <div className="mx-auto flex w-full max-w-[490px] flex-1 flex-col animate-fade-in-up">
-          <div className="my-auto py-8">
-            <h2 className="font-['Jost'] text-4xl font-semibold tracking-tight text-[#34445A]">Welcome Back</h2>
-            <p className="mb-8 mt-3 text-lg leading-snug text-[#2A3A4F]">
-              Sign in to your account and continue
-              <br />
-              your journey with us.
-            </p>
+      <main className="flex items-center justify-center bg-[#FBF8F1] px-6 py-10 sm:px-12 lg:px-10 xl:px-16">
+        <div className="w-full max-w-[470px] animate-fade-in-up rounded-2xl border border-[#EFE7D6] bg-white p-8 shadow-[0_12px_40px_-12px_rgba(52,68,90,0.18)] sm:p-10">
+          <div className="mb-3 h-1 w-12 rounded-full bg-[#ED1C24]" aria-hidden="true" />
+          <h2 className="font-['Jost'] text-3xl font-semibold tracking-tight text-[#34445A]">Welcome Back</h2>
+          <p className="mb-8 mt-2 text-base leading-snug text-[#5B6878]">
+            Sign in to your account to continue.
+          </p>
 
-            <LoginForm
-              email={email}
-              setEmail={setEmail}
-              password={password}
-              setPassword={setPassword}
-              rememberMe={rememberMe}
-              setRememberMe={setRememberMe}
-              errorMessage={errorMessage}
-              isSubmitting={isSubmitting}
-              onSubmit={handleSubmit}
-            />
-          </div>
-
-          <div className="flex items-center gap-4 text-sm tracking-wide text-[#A99A7D]">
-            <span className="h-px flex-1 bg-[#DCCFB4]" aria-hidden="true" />
-            <span>People</span>
-            <span aria-hidden="true">•</span>
-            <span>Process</span>
-            <span aria-hidden="true">•</span>
-            <span>Progress</span>
-            <span className="h-px flex-1 bg-[#DCCFB4]" aria-hidden="true" />
-          </div>
+          <LoginForm
+            email={email}
+            setEmail={setEmail}
+            password={password}
+            setPassword={setPassword}
+            rememberMe={rememberMe}
+            setRememberMe={setRememberMe}
+            errorMessage={errorMessage}
+            isSubmitting={isSubmitting}
+            onSubmit={handleSubmit}
+          />
         </div>
       </main>
     </div>

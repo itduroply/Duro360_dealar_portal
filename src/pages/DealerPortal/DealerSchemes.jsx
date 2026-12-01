@@ -57,7 +57,7 @@ function SchemeCard({ scheme, index }) {
           <div className="mb-1.5 flex justify-between text-theme-xs">
             <span className="text-gray-500">Purchases vs target</span>
             <span className="font-medium tabular-nums text-gray-800">
-              {upcoming ? '—' : formatLacs(scheme.achieved)} of {formatLacs(scheme.target)} Lacs
+              {upcoming ? '—' : formatLacs(scheme.achieved)} of {formatLacs(scheme.target)} Lakh
             </span>
           </div>
           <div className="h-1.5 rounded-full bg-gray-100">

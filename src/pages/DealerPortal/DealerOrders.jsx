@@ -37,7 +37,7 @@ function OrderTracking({ order, invoice }) {
           <dd className="text-theme-sm font-medium text-gray-800">{order.items}</dd>
         </div>
         <div>
-          <dt className="text-theme-xs text-gray-500">Rs Lacs</dt>
+          <dt className="text-theme-xs text-gray-500">Rs in Lakh</dt>
           <dd className="text-theme-sm font-medium text-gray-800">{formatLacs(order.amount)}</dd>
         </div>
       </dl>
@@ -96,7 +96,7 @@ export default function DealerOrders() {
   const selected = orders.find((o) => o.id === selectedId);
 
   return (
-    <ModulePage title="Orders" description="Your orders with Duroply and where each one is. All amounts in Rs Lacs.">
+    <ModulePage title="Orders" description="Your orders with Duroply and where each one is. All amounts in Rs in Lakh.">
       <KpiStrip
         items={[
           { label: 'Orders in FY 26-27', value: has ? formatCount(live.length) : undefined, icon: 'orders', tone: 'brand' },
@@ -104,7 +104,7 @@ export default function DealerOrders() {
           { label: 'On the Way', value: count(['Dispatched']), icon: 'dealers', tone: 'success' },
           {
             label: 'Order Value This Month',
-            unit: 'Rs Lacs',
+            unit: 'Rs in Lakh',
             value: has ? formatLacsWhole(live.filter((o) => inPeriod(o.date, 'This Month', TODAY)).reduce((s, o) => s + o.amount, 0)) : undefined,
             icon: 'payments',
             tone: 'gray',

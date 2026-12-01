@@ -9,30 +9,6 @@ import { useDealerPortal } from './useDealerPortal.js';
 
 const CATEGORIES = ['All', 'Orders', 'Invoices', 'Payments', 'Schemes', 'Queries', 'General'];
 const CATEGORY_ICON = { Orders: 'orders', Invoices: 'invoices', Payments: 'payments', Schemes: 'schemes', Queries: 'queries', General: 'notifications' };
-const CHANNELS = [
-  { name: 'Portal', note: 'All alerts' },
-  { name: 'Email', note: 'Invoices, payments and reminders' },
-  { name: 'SMS', note: 'Dispatch and overdue reminders' },
-];
-
-// Where alerts are sent. Read-only: Duroply sets this for the Dealer.
-function AlertChannels() {
-  return (
-    <Panel title="How You Get Alerts" subtitle="Set by Duroply. Raise a query to change it." className="self-start" flush>
-      <ul className="divide-y divide-gray-100">
-        {CHANNELS.map((c) => (
-          <li key={c.name} className="flex items-center justify-between gap-3 px-5 py-3.5">
-            <span>
-              <span className="block text-theme-sm font-medium text-gray-800">{c.name}</span>
-              <span className="text-theme-xs text-gray-500">{c.note}</span>
-            </span>
-            <span className="rounded-full bg-success-50 px-2.5 py-0.5 text-theme-xs font-medium text-success-700">On</span>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-}
 
 // Alerts about the Dealer's own account, as a feed. Read state is kept on
 // this page only until notifications are connected.
@@ -60,7 +36,7 @@ export default function DealerNotifications() {
           { label: 'Total', value: has ? formatCount(notifications.length) : undefined, icon: 'documents', tone: 'gray' },
         ]}
       />
-      <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-3">
+      <div>
         <Panel
           title="All Notifications"
           right={
@@ -76,7 +52,6 @@ export default function DealerNotifications() {
               </button>
             </>
           }
-          className="xl:col-span-2"
           flush
         >
           <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-gray-100 px-5 py-3">
@@ -126,7 +101,6 @@ export default function DealerNotifications() {
             </ul>
           )}
         </Panel>
-        <AlertChannels />
       </div>
     </ModulePage>
   );

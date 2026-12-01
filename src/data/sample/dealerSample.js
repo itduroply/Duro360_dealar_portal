@@ -4,7 +4,7 @@ import {
   SAMPLE_DEALERS, SAMPLE_ORDERS, SAMPLE_INVOICES, SAMPLE_PAYMENTS, SAMPLE_OUTSTANDING, AGEING_BUCKETS, REPORT_MONTHS, TODAY,
 } from './transactions.js';
 import { SAMPLE_SCHEMES } from './service.js';
-import { addDays, daysBetween, formatDate } from '../../utils/format.js';
+import { daysBetween } from '../../utils/format.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const total = (rows, key = 'amount') => rows.reduce((s, r) => s + r[key], 0);
@@ -128,21 +128,8 @@ export function buildDealerSample({ code, name }) {
   ];
 
 
-  // ---- Notifications (built from this Dealer's own records) -------------
-  const dispatched = orders.find((o) => o.status === 'Dispatched');
-  const confirmed = received.find((p) => p.status === 'Confirmed');
-  const overdueCount = openInvoices.filter((i) => i.daysOverdue > 0).length;
-  const notifications = [
-    latestInvoice && { id: 'DN-9', category: 'Invoices', title: `Invoice ${latestInvoice.id} raised`, text: `Invoice for Rs ${latestInvoice.amount} Lacs against order ${latestInvoice.orderId}. Due on ${formatDate(latestInvoice.dueDate)}.`, at: `${latestInvoice.date}T18:10`, read: false },
-    { id: 'DN-7', category: 'General', title: 'October price list is out', text: 'The new price list is in Documents. It applies to orders from 1 October.', at: '2026-09-22T10:00', read: false },
-    dispatched && { id: 'DN-6', category: 'Orders', title: `Order ${dispatched.id} dispatched`, text: 'Your order has left the plant.', at: `${addDays(dispatched.date, 3)}T14:25`, read: true },
-    confirmed && { id: 'DN-5', category: 'Payments', title: `Payment ${confirmed.id} confirmed`, text: `Rs ${confirmed.amount} Lacs received by ${confirmed.mode} and adjusted against ${confirmed.invoiceId}.`, at: `${confirmed.date}T17:00`, read: true },
-    { id: 'DN-4', category: 'Schemes', title: 'Festive Season Booster 2026 is live', text: 'Order between 15 September and 15 November to earn the scheme incentive.', at: '2026-09-15T09:30', read: true },
-    overdueCount > 0 && { id: 'DN-3', category: 'Payments', title: 'Overdue reminder', text: `${overdueCount} invoice(s) are past the due date. Please see Outstanding.`, at: '2026-09-10T09:00', read: true },
-    { id: 'DN-2', category: 'General', title: 'Plant closed on 2 October', text: 'No dispatches on 2 October. Orders will move from 3 October.', at: '2026-09-08T12:00', read: true },
-  ]
-    .filter(Boolean)
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
+  // ---- Notifications: none until notifications are connected -----------
+  const notifications = [];
 
   return {
     sourceCode: source.code,

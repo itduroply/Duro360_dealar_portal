@@ -3,7 +3,8 @@ import Button from '../../../components/common/Button.jsx';
 import { UserIcon, LockIcon, EyeIcon, EyeOffIcon, ArrowRightIcon } from './icons.jsx';
 
 const FIELD =
-  'h-[54px] w-full rounded-lg border border-[#E3E1DC] bg-white pl-14 pr-12 text-[15px] text-gray-800 placeholder:text-[#8F7D5A]/80 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10';
+  'h-[50px] w-full rounded-xl border border-[#E3E1DC] bg-[#FDFCF9] pl-12 pr-12 text-[15px] text-gray-800 placeholder:text-[#A99A7D] transition-colors focus:border-[#ED1C24] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#ED1C24]/10';
+const LABEL = 'mb-1.5 block text-sm font-medium text-[#34445A]';
 
 export default function LoginForm({
   email, setEmail, password, setPassword, rememberMe,
@@ -14,8 +15,9 @@ export default function LoginForm({
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      <label htmlFor="email" className={LABEL}>Dealer Code</label>
       <div className="relative mb-5">
-        <span className="pointer-events-none absolute inset-y-0 left-5 flex items-center text-[#4B5A6B]">
+        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[#7A8797]">
           <UserIcon />
         </span>
         <input
@@ -33,8 +35,9 @@ export default function LoginForm({
         />
       </div>
 
+      <label htmlFor="password" className={LABEL}>Password</label>
       <div className="relative mb-5">
-        <span className="pointer-events-none absolute inset-y-0 left-5 flex items-center text-[#4B5A6B]">
+        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[#7A8797]">
           <LockIcon />
         </span>
         <input
@@ -51,7 +54,7 @@ export default function LoginForm({
         <button
           type="button"
           onClick={() => setShowPassword((v) => !v)}
-          className="absolute inset-y-0 right-0 flex items-center px-4 text-[#4B5A6B] transition-colors hover:text-gray-800"
+          className="absolute inset-y-0 right-0 flex items-center px-4 text-[#7A8797] transition-colors hover:text-gray-800"
           tabIndex={-1}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
         >
@@ -97,7 +100,7 @@ export default function LoginForm({
       <Button
         type="submit"
         isLoading={isSubmitting}
-        className="h-[56px] w-full !bg-[#ED1C24] text-base font-semibold hover:!bg-[#D3201F] disabled:!bg-[#F08782]"
+        className="h-[52px] w-full !rounded-xl !bg-[#ED1C24] text-base font-semibold shadow-[0_8px_20px_-8px_rgba(237,28,36,0.6)] hover:!bg-[#D3201F] disabled:!bg-[#F08782]"
       >
         Sign In
         <ArrowRightIcon />

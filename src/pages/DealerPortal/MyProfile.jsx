@@ -129,8 +129,8 @@ function ChangeRequest() {
 // The Dealer's own master record (real data from dealer_directory).
 export default function MyProfile() {
   const { dealer, record, recordState } = useDealerPortal();
-  // dealer_directory stores the credit limit in rupees; the portal shows Rs Lacs.
-  const creditLimit = record?.credit_limit != null ? `Rs ${formatLacs(record.credit_limit / 100000)} Lacs` : null;
+  // dealer_directory stores the credit limit in rupees; the portal shows Rs in Lakh.
+  const creditLimit = record?.credit_limit != null ? `Rs ${formatLacs(record.credit_limit / 100000)} Lakh` : null;
 
   return (
     <div>

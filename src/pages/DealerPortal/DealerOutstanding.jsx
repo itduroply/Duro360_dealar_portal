@@ -33,15 +33,15 @@ function CreditUsage({ account }) {
       <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4 text-theme-sm">
         <div>
           <dt className="text-theme-xs text-gray-500">Credit Limit</dt>
-          <dd className="font-medium tabular-nums text-gray-800">{creditLimit ? <>{formatLacs(lacs(creditLimit))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs Lacs</span></> : '—'}</dd>
+          <dd className="font-medium tabular-nums text-gray-800">{creditLimit ? <>{formatLacs(lacs(creditLimit))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs in Lakh</span></> : '—'}</dd>
         </div>
         <div>
           <dt className="text-theme-xs text-gray-500">Outstanding</dt>
-          <dd className="font-medium tabular-nums text-gray-800">{formatLacs(lacs(outstanding))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs Lacs</span></dd>
+          <dd className="font-medium tabular-nums text-gray-800">{formatLacs(lacs(outstanding))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs in Lakh</span></dd>
         </div>
         <div>
           <dt className="text-theme-xs text-gray-500">Available</dt>
-          <dd className="font-medium tabular-nums text-gray-800">{available === null ? '—' : <>{formatLacs(lacs(available))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs Lacs</span></>}</dd>
+          <dd className="font-medium tabular-nums text-gray-800">{available === null ? '—' : <>{formatLacs(lacs(available))}<span className="ml-1 text-theme-xs font-normal text-gray-400">Rs in Lakh</span></>}</dd>
         </div>
       </dl>
     </Panel>
@@ -50,7 +50,7 @@ function CreditUsage({ account }) {
 
 function AgeingBuckets({ account, items }) {
   return (
-    <Panel title="Debtors Ageing" subtitle="Outstanding by age of document, Rs Lacs" className="xl:col-span-2">
+    <Panel title="Debtors Ageing" subtitle="Outstanding by age of document, Rs in Lakh" className="xl:col-span-2">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {AGEING_BUCKETS.map((b) => (
           <div key={b} className="rounded-xl border border-gray-100 bg-gray-50/60 p-4">
@@ -58,7 +58,7 @@ function AgeingBuckets({ account, items }) {
             <p className="text-theme-xs font-medium text-gray-500">{b} Days</p>
             <p className="mt-0.5 text-xl font-semibold text-gray-800">
               {formatLacs(lacs(account.buckets[b]))}
-              <span className="ml-1 text-theme-xs font-normal text-gray-400">Rs Lacs</span>
+              <span className="ml-1 text-theme-xs font-normal text-gray-400">Rs in Lakh</span>
             </p>
             <p className="mt-1 text-theme-xs text-gray-400">{formatCount(items.filter((i) => i.bucket === b).length)} items</p>
           </div>
@@ -109,14 +109,14 @@ export default function DealerOutstanding() {
   return (
     <ModulePage
       title="Outstanding"
-      description={`What you owe Duroply, by age of document. Totals in Rs Lacs, documents in rupees.${account?.asOnDate ? ` Balances as on ${formatDate(account.asOnDate)}.` : ''}`}
+      description={`What you owe Duroply, by age of document. Totals in Rs in Lakh, documents in rupees.${account?.asOnDate ? ` Balances as on ${formatDate(account.asOnDate)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}
       <KpiStrip
         items={[
-          { label: 'Total Outstanding', unit: 'Rs Lacs', value: has ? formatLacsWhole(lacs(account.outstanding)) : undefined, icon: 'outstanding', tone: 'brand' },
-          { label: 'Overdue', unit: 'Rs Lacs', value: has ? formatLacsWhole(lacs(account.overdue)) : undefined, icon: 'queries', tone: 'error' },
+          { label: 'Total Outstanding', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(account.outstanding)) : undefined, icon: 'outstanding', tone: 'brand' },
+          { label: 'Overdue', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(account.overdue)) : undefined, icon: 'queries', tone: 'error' },
           { label: 'Open Items', value: has ? formatCount(items.length) : undefined, icon: 'invoices', tone: 'gray' },
           { label: 'Overdue Items', value: has ? formatCount(overdueItems.length) : undefined, icon: 'notifications', tone: 'warning' },
         ]}

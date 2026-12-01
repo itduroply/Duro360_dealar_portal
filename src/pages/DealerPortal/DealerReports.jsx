@@ -13,7 +13,7 @@ import { useDealerPortal } from './useDealerPortal.js';
 const [BLUE, ORANGE] = SERIES_COLORS;
 const RANGES = { '3 Months': 3, '6 Months': 6 };
 const BUCKET_COLORS = { '0–30': '#1baf7a', '31–60': '#eda100', '61–90': '#eb6834', '90+': '#d92d20' };
-const lacs = (v) => `${formatLacs(v)} Lacs`;
+const lacs = (v) => `${formatLacs(v)} Lakh`;
 const sum = (list) => list.reduce((s, v) => s + v, 0);
 
 // Report definitions for one Dealer, built from that Dealer's own data.
@@ -33,12 +33,12 @@ function dealerReports(sample) {
         const counts = last(monthly.orderCount, n);
         return {
           summary: [
-            { label: 'Order Value', value: formatLacsWhole(sum(values)), unit: 'Rs Lacs' },
+            { label: 'Order Value', value: formatLacsWhole(sum(values)), unit: 'Rs in Lakh' },
             { label: 'Orders', value: formatCount(sum(counts)) },
-            { label: 'Average per Month', value: formatLacsWhole(sum(values) / n), unit: 'Rs Lacs' },
+            { label: 'Average per Month', value: formatLacsWhole(sum(values) / n), unit: 'Rs in Lakh' },
           ],
-          chart: { type: 'column', title: 'Order value by month', subtitle: 'Rs Lacs', labels, series: [{ name: 'Order value', color: BLUE, values }], format: lacs },
-          table: { columns: ['Month', 'Orders', 'Order Value (Rs Lacs)'], rows: labels.map((m, i) => [m, counts[i], formatLacs(values[i])]) },
+          chart: { type: 'column', title: 'Order value by month', subtitle: 'Rs in Lakh', labels, series: [{ name: 'Order value', color: BLUE, values }], format: lacs },
+          table: { columns: ['Month', 'Orders', 'Order Value (Rs in Lakh)'], rows: labels.map((m, i) => [m, counts[i], formatLacs(values[i])]) },
         };
       },
     },
@@ -53,14 +53,14 @@ function dealerReports(sample) {
         const paid = last(monthly.paid, n);
         return {
           summary: [
-            { label: 'Invoiced', value: formatLacsWhole(sum(invoiced)), unit: 'Rs Lacs' },
-            { label: 'Paid', value: formatLacsWhole(sum(paid)), unit: 'Rs Lacs' },
+            { label: 'Invoiced', value: formatLacsWhole(sum(invoiced)), unit: 'Rs in Lakh' },
+            { label: 'Paid', value: formatLacsWhole(sum(paid)), unit: 'Rs in Lakh' },
             { label: 'Paid vs Invoiced', value: sum(invoiced) ? `${Math.round((sum(paid) / sum(invoiced)) * 100)}%` : '—' },
           ],
           chart: {
             type: 'line',
             title: 'Invoiced and paid by month',
-            subtitle: 'Rs Lacs',
+            subtitle: 'Rs in Lakh',
             labels,
             series: [
               { name: 'Invoiced', color: BLUE, values: invoiced },
@@ -68,7 +68,7 @@ function dealerReports(sample) {
             ],
             format: lacs,
           },
-          table: { columns: ['Month', 'Invoiced (Rs Lacs)', 'Paid (Rs Lacs)'], rows: labels.map((m, i) => [m, formatLacs(invoiced[i]), formatLacs(paid[i])]) },
+          table: { columns: ['Month', 'Invoiced (Rs in Lakh)', 'Paid (Rs in Lakh)'], rows: labels.map((m, i) => [m, formatLacs(invoiced[i]), formatLacs(paid[i])]) },
         };
       },
     },
@@ -78,18 +78,18 @@ function dealerReports(sample) {
       about: 'Current outstanding split by debtors ageing buckets.',
       build: () => ({
         summary: [
-          { label: 'Outstanding', value: formatLacsWhole(account.outstanding), unit: 'Rs Lacs' },
-          { label: 'Overdue', value: formatLacsWhole(account.overdue), unit: 'Rs Lacs' },
-          { label: 'Over 90 Days', value: formatLacsWhole(account.buckets['90+']), unit: 'Rs Lacs' },
+          { label: 'Outstanding', value: formatLacsWhole(account.outstanding), unit: 'Rs in Lakh' },
+          { label: 'Overdue', value: formatLacsWhole(account.overdue), unit: 'Rs in Lakh' },
+          { label: 'Over 90 Days', value: formatLacsWhole(account.buckets['90+']), unit: 'Rs in Lakh' },
         ],
         chart: {
           type: 'stacked',
           title: 'Outstanding by age',
-          subtitle: 'Rs Lacs',
+          subtitle: 'Rs in Lakh',
           parts: AGEING_BUCKETS.map((b) => ({ label: `${b} Days`, value: account.buckets[b], color: BUCKET_COLORS[b] })),
           format: formatLacs,
         },
-        table: { columns: ['Age (Days)', 'Outstanding (Rs Lacs)'], rows: AGEING_BUCKETS.map((b) => [b, formatLacs(account.buckets[b])]) },
+        table: { columns: ['Age (Days)', 'Outstanding (Rs in Lakh)'], rows: AGEING_BUCKETS.map((b) => [b, formatLacs(account.buckets[b])]) },
       }),
     },
     {
@@ -132,7 +132,7 @@ export default function DealerReports() {
   const view = useMemo(() => (hasData ? report.build(RANGES[range]) : null), [hasData, report, range]);
 
   return (
-    <ModulePage title="Reports" description="Reports drawn from your own account data. All amounts in Rs Lacs.">
+    <ModulePage title="Reports" description="Reports drawn from your own account data. All amounts in Rs in Lakh.">
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-4">
         <nav className="self-start rounded-2xl border border-gray-200 bg-white p-2" aria-label="Reports">
           <p className="px-3 pb-1 pt-2 text-theme-xs font-medium uppercase tracking-wide text-gray-400">My Reports</p>

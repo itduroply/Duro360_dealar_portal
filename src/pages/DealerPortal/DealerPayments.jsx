@@ -23,7 +23,7 @@ function ModeSplit({ vouchers, title }) {
   const byMode = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const max = Math.max(1, ...byMode.map(([, value]) => value));
   return (
-    <Panel title="By Payment Mode" subtitle={`${title}, Rs Lacs`}>
+    <Panel title="By Payment Mode" subtitle={`${title}, Rs in Lakh`}>
       {byMode.length === 0 ? (
         <p className="text-theme-sm text-gray-500">No payments in this period.</p>
       ) : (
@@ -32,7 +32,7 @@ function ModeSplit({ vouchers, title }) {
             <li key={mode}>
               <div className="mb-1.5 flex items-center justify-between gap-3 text-theme-sm">
                 <span className="truncate text-gray-600">{mode}</span>
-                <span className="shrink-0 font-medium tabular-nums text-gray-800">Rs {formatLacs(lacs(value))} Lacs</span>
+                <span className="shrink-0 font-medium tabular-nums text-gray-800">Rs {formatLacs(lacs(value))} Lakh</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-gray-100">
                 <div className="h-full rounded-full bg-brand-500" style={{ width: `${(Math.max(0, value) / max) * 100}%` }} />
@@ -117,14 +117,14 @@ export default function DealerPayments() {
   return (
     <ModulePage
       title="Payments"
-      description={`Payments you have made to Duroply. Totals in Rs Lacs, payments in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
+      description={`Payments you have made to Duroply. Totals in Rs in Lakh, payments in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
         <KpiCard
           label="Paid This Month"
-          unit="Rs Lacs"
+          unit="Rs in Lakh"
           value={has ? lacs(sum(thisMonth)) : undefined}
           format={formatLacsWhole}
           icon="payments"
@@ -134,7 +134,7 @@ export default function DealerPayments() {
         />
         <KpiCard
           label={`Paid in ${fy.label}`}
-          unit="Rs Lacs"
+          unit="Rs in Lakh"
           value={has ? lacs(sum(thisYear)) : undefined}
           format={formatLacsWhole}
           icon="invoices"
@@ -144,7 +144,7 @@ export default function DealerPayments() {
         />
         <KpiCard
           label="Last Payment"
-          unit="Rs Lacs"
+          unit="Rs in Lakh"
           value={latest ? lacs(latest.amount) : undefined}
           format={formatLacsWhole}
           icon="outstanding"
@@ -167,10 +167,10 @@ export default function DealerPayments() {
           <ChartCard
             className={modes.length > 1 ? 'xl:col-span-2' : ''}
             title="Payments by Month"
-            subtitle="Rs Lacs"
-            table={{ columns: ['Month', 'Paid (Rs Lacs)'], rows: labels.map((m, i) => [m, formatLacs(monthly[i])]) }}
+            subtitle="Rs in Lakh"
+            table={{ columns: ['Month', 'Paid (Rs in Lakh)'], rows: labels.map((m, i) => [m, formatLacs(monthly[i])]) }}
           >
-            <ColumnChart labels={labels} series={[{ name: 'Paid', color: SERIES_COLORS[0], values: monthly.map((v) => Math.max(0, v)) }]} format={(v) => `${formatLacs(v)} Lacs`} height={230} />
+            <ColumnChart labels={labels} series={[{ name: 'Paid', color: SERIES_COLORS[0], values: monthly.map((v) => Math.max(0, v)) }]} format={(v) => `${formatLacs(v)} Lakh`} height={230} />
           </ChartCard>
           {modes.length > 1 && <ModeSplit vouchers={thisYear} title={fy.label} />}
         </div>

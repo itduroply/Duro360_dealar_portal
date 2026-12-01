@@ -12,15 +12,13 @@ import { formatCount, formatDate, formatLacs, formatLacsWhole, formatRupees, mon
 import { useDealerPortal } from './useDealerPortal.js';
 import KpiCard from './dashboard/KpiCard.jsx';
 import WelcomeBanner from './dashboard/WelcomeBanner.jsx';
-import SchemeProgress from './dashboard/SchemeProgress.jsx';
 import CreditGauge from './dashboard/CreditGauge.jsx';
-import { useMySchemes } from './useMySchemes.js';
 import { useMyQueries } from './useMyQueries.js';
 import { useDashboardData } from './dashboard/useDashboardData.js';
 
 const [BLUE, ORANGE] = SERIES_COLORS;
 const BUCKET_COLORS = { '0–30': '#1baf7a', '31–60': '#eda100', '61–90': '#eb6834', '90+': '#d92d20' };
-const lacs = (v) => `${formatLacs(v)} Lacs`;
+const lacs = (v) => `${formatLacs(v)} Lakh`;
 
 function SeeAll({ to }) {
   return (
@@ -34,7 +32,7 @@ function SeeAll({ to }) {
 // documents falling due.
 function OutstandingSnapshot({ account, dueNext }) {
   return (
-    <Panel title="Outstanding by Age" subtitle="Rs Lacs" right={<SeeAll to="/dealer/outstanding" />}>
+    <Panel title="Outstanding by Age" subtitle="Rs in Lakh" right={<SeeAll to="/dealer/outstanding" />}>
       {account ? (
         <>
           {account.creditLimit && (
@@ -44,7 +42,7 @@ function OutstandingSnapshot({ account, dueNext }) {
           )}
           <StackedBar
             parts={AGEING_BUCKETS.map((b) => ({ label: `${b} Days`, value: account.buckets[b], color: BUCKET_COLORS[b] }))}
-            format={(v) => `Rs ${formatLacs(v)} Lacs`}
+            format={(v) => `Rs ${formatLacs(v)} Lakh`}
           />
           <p className="mb-2 mt-5 text-theme-xs font-medium uppercase tracking-wide text-gray-400">Due next</p>
           {dueNext.length === 0 ? (
@@ -126,7 +124,6 @@ export default function DealerDashboard() {
   const data = useDashboardData();
   const { account, months, purchases, paid } = data;
   const { queries } = useMyQueries();
-  const { schemes, isLoading: schemesLoading } = useMySchemes(data.schemeOrders);
   const openQueries = queries.filter((q) => q.status === 'Open' || q.status === 'In Progress').length;
   const labels = months.map(monthLabel);
   const latest = (values) => (values.length ? values[values.length - 1] : undefined);
@@ -157,16 +154,16 @@ export default function DealerDashboard() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
           <KpiCard
             label="Outstanding"
-            unit="Rs Lacs"
+            unit="Rs in Lakh"
             value={account ? account.outstanding : undefined}
             format={formatLacsWhole}
             icon="outstanding"
             tone="brand"
-            note={account ? `Rs ${formatLacsWhole(account.overdue)} Lacs overdue` : emptyNote}
+            note={account ? `Rs ${formatLacsWhole(account.overdue)} Lakh overdue` : emptyNote}
           />
           <KpiCard
             label="Purchases This Month"
-            unit="Rs Lacs"
+            unit="Rs in Lakh"
             value={activity ? latest(purchases) : undefined}
             format={formatLacsWhole}
             icon="orders"
@@ -176,7 +173,7 @@ export default function DealerDashboard() {
           />
           <KpiCard
             label="Payments This Month"
-            unit="Rs Lacs"
+            unit="Rs in Lakh"
             value={activity ? latest(paid) : undefined}
             format={formatLacsWhole}
             icon="payments"
@@ -199,13 +196,13 @@ export default function DealerDashboard() {
             <ChartCard
               className="xl:col-span-2"
               title="Purchases and Payments"
-              subtitle="Sales invoices and payments made each month, Rs Lacs"
+              subtitle="Sales invoices and payments made each month, Rs in Lakh"
               legend={[
                 { name: 'Purchases', color: BLUE, shape: 'box' },
                 { name: 'Payments', color: ORANGE, shape: 'box' },
               ]}
               table={{
-                columns: ['Month', 'Purchases (Rs Lacs)', 'Payments (Rs Lacs)'],
+                columns: ['Month', 'Purchases (Rs in Lakh)', 'Payments (Rs in Lakh)'],
                 rows: labels.map((m, i) => [m, formatLacs(purchases[i]), formatLacs(paid[i])]),
               }}
             >
@@ -228,7 +225,7 @@ export default function DealerDashboard() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
-          <SchemeProgress schemes={schemes} isLoading={schemesLoading} />
+          {/* Scheme progress hidden for Dealers for now. */}
           <RecentList title="Recent Payments" to="/dealer/payments" icon="payments" empty="No payments yet" rows={paymentRows} />
           <OpenQueries queries={queries} />
           <RecentList title="Recent Invoices" to="/dealer/invoices" icon="invoices" empty="No invoices yet" rows={invoiceRows} />

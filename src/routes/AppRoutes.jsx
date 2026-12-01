@@ -15,7 +15,7 @@ const DealerInvoices = lazy(() => import('../pages/DealerPortal/DealerInvoices.j
 const DealerPayments = lazy(() => import('../pages/DealerPortal/DealerPayments.jsx'));
 const DealerOutstanding = lazy(() => import('../pages/DealerPortal/DealerOutstanding.jsx'));
 const DealerTransactions = lazy(() => import('../pages/DealerPortal/DealerTransactions.jsx'));
-const DealerSchemes = lazy(() => import('../pages/DealerPortal/DealerSchemes.jsx'));
+// const DealerSchemes = lazy(() => import('../pages/DealerPortal/DealerSchemes.jsx'));
 const DealerWarranty = lazy(() => import('../pages/DealerPortal/DealerWarranty.jsx'));
 const IssueCertificate = lazy(() => import('../pages/DealerPortal/IssueCertificate.jsx'));
 const DealerDocuments = lazy(() => import('../pages/DealerPortal/DealerDocuments.jsx'));
@@ -53,7 +53,8 @@ export default function AppRoutes() {
           <Route path="payments" element={<DealerPayments />} />
           <Route path="outstanding" element={<DealerOutstanding />} />
           <Route path="transactions" element={<DealerTransactions />} />
-          <Route path="schemes" element={<DealerSchemes />} />
+          {/* Schemes hidden for Dealers for now.
+          <Route path="schemes" element={<DealerSchemes />} /> */}
           <Route path="warranty" element={<DealerWarranty />} />
           <Route path="warranty/new" element={<IssueCertificate />} />
           <Route path="documents" element={<DealerDocuments />} />

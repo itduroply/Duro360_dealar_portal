@@ -12,7 +12,7 @@ export default function SchemeProgress({ schemes, isLoading }) {
   return (
     <Panel
       title="Scheme Progress"
-      subtitle="Purchase value against target, Rs Lacs"
+      subtitle="Purchase value against target, Rs in Lakh"
       right={<Link to="/dealer/schemes" className="text-theme-sm font-medium text-brand-500 hover:text-brand-600">See all</Link>}
     >
       {isLoading ? (
@@ -35,7 +35,7 @@ export default function SchemeProgress({ schemes, isLoading }) {
                       {s.isNew && <NewBadge />}
                     </p>
                     <p className="shrink-0 text-theme-xs tabular-nums text-gray-500">
-                      <span className="font-semibold text-gray-800">{formatLacs(s.achieved)}</span> / {formatLacs(s.target)} Rs Lacs
+                      <span className="font-semibold text-gray-800">{formatLacs(s.achieved)}</span> / {formatLacs(s.target)} Rs in Lakh
                     </p>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100">

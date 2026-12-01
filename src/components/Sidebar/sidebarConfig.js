@@ -25,7 +25,8 @@ export const DEALER_FEATURES = [
   { key: 'payments', label: 'Payments', path: 'payments', implemented: true },
   { key: 'outstanding', label: 'Outstanding', path: 'outstanding', implemented: true },
   { key: 'transactions', label: 'Transactions', path: 'transactions', implemented: true },
-  { key: 'schemes', label: 'Schemes', path: 'schemes', implemented: true },
+  // Schemes hidden for Dealers for now.
+  // { key: 'schemes', label: 'Schemes', path: 'schemes', implemented: true },
   { key: 'warranty', label: 'Duro Certificates', path: 'warranty', implemented: true },
   // { key: 'documents', label: 'Documents', path: 'documents', implemented: true },
   { key: 'queries', label: 'Queries', path: 'queries', implemented: true },

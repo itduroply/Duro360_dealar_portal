@@ -29,7 +29,7 @@ export default function CreditGauge({ used, limit }) {
       <div className="text-theme-sm">
         <p className="font-medium text-gray-800">Credit limit used</p>
         <p className="mt-0.5 text-theme-xs text-gray-500">
-          Rs {formatLacs(used)} of {formatLacs(limit)} Lacs
+          Rs {formatLacs(used)} of {formatLacs(limit)} Lakh
         </p>
       </div>
     </div>

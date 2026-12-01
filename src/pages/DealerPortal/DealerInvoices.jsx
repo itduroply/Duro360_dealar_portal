@@ -148,7 +148,7 @@ export default function DealerInvoices() {
   // ...), so everything that is not a Sales Invoice is totalled together.
   const salesInvoices = yearRows.filter((i) => i.documentType === 'Sales Invoice');
   const reductions = yearRows.filter((i) => i.documentType !== 'Sales Invoice');
-  // Rows show rupees; KPI totals show Rs Lacs.
+  // Rows show rupees; KPI totals show Rs in Lakh.
   const total = (rows) => (has ? formatLacsWhole(rows.reduce((s, i) => s + i.net, 0) / RUPEES_PER_LAC) : undefined);
   // Tabs follow the document types App Launcher actually sends.
   const tabs = useMemo(() => ['All', ...new Set(yearRows.map((i) => i.documentType).filter(Boolean))], [yearRows]);
@@ -156,7 +156,7 @@ export default function DealerInvoices() {
   return (
     <ModulePage
       title="Invoices"
-      description={`Your invoices and credit notes. Totals in Rs Lacs, documents in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
+      description={`Your invoices and credit notes. Totals in Rs in Lakh, documents in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}
@@ -164,8 +164,8 @@ export default function DealerInvoices() {
       <KpiStrip
         items={[
           { label: 'Documents', value: has ? formatCount(documents.length) : undefined, icon: 'invoices', tone: 'brand' },
-          { label: 'Sales Invoices (Net)', unit: 'Rs Lacs', value: total(salesInvoices), icon: 'payments', tone: 'gray' },
-          { label: 'Returns & Credit Notes (Net)', unit: 'Rs Lacs', value: total(reductions), icon: 'outstanding', tone: 'warning' },
+          { label: 'Sales Invoices (Net)', unit: 'Rs in Lakh', value: total(salesInvoices), icon: 'payments', tone: 'gray' },
+          { label: 'Returns & Credit Notes (Net)', unit: 'Rs in Lakh', value: total(reductions), icon: 'outstanding', tone: 'warning' },
         ]}
       />
       <DataTable

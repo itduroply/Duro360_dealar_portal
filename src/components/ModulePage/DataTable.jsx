@@ -12,14 +12,14 @@ const CONTROL =
 
 export default function DataTable({
   title, rows = [], tabs = [], tabField = 'status', tabMatch, searchPlaceholder, searchFields = [], filters = [],columns,
-  empty, pageSize = 8, onRowClick, renderExpanded, className = '',}) 
+  empty, pageSize = 8, onRowClick, renderExpanded, className = '', toolbarExtra,})
   {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [search, setSearch] = useState('');
   const [filterValues, setFilterValues] = useState({});
   const [page, setPage] = useState(1);
   const [openKey, setOpenKey] = useState(null);
-  const hasToolbar = title || tabs.length > 0 || searchPlaceholder || filters.length > 0;
+  const hasToolbar = title || tabs.length > 0 || searchPlaceholder || filters.length > 0 || toolbarExtra;
 
   const visibleRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -80,6 +80,7 @@ export default function DataTable({
                 ))}
               </select>
             ))}
+            {toolbarExtra}
           </div>
         </div>
       )}

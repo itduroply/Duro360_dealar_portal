@@ -6,16 +6,10 @@ import { invoicesApi } from '../../api/invoicesApi.js';
 import { receiptsApi } from '../../api/receiptsApi.js';
 import { useDealerPortal } from './useDealerPortal.js';
 import { downloadCsv } from '../../utils/csv.js';
-import { PERIODS, formatCount, formatDate, formatDateTime, formatLacsWhole, formatRupees, inPeriod } from '../../utils/format.js';
+import { formatCount, formatDate, formatDateTime, formatLacsWhole, formatRupees } from '../../utils/format.js';
 
 const RUPEES_PER_LAC = 100000;
 const lacs = (rupees) => rupees / RUPEES_PER_LAC;
-const pad = (n) => String(n).padStart(2, '0');
-
-function todayIso() {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 const TYPE_STYLE = {
   Invoice: 'bg-brand-50 text-brand-600',
@@ -88,7 +82,9 @@ const COLUMNS = [
 // There is no running balance here: the amount due is on the Outstanding page.
 export default function DealerTransactions() {
   const { dealer } = useDealerPortal();
-  const [entries, setEntries] = useState([]);
+  const [allEntries, setEntries] = useState([]);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [lastSynced, setLastSynced] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -108,8 +104,48 @@ export default function DealerTransactions() {
     };
   }, []);
 
-  const today = todayIso();
+  // Dates are ISO strings (YYYY-MM-DD), so plain string comparison works.
+  const entries = useMemo(
+    () => allEntries.filter((e) => (!startDate || e.date.slice(0, 10) >= startDate) && (!endDate || e.date.slice(0, 10) <= endDate)),
+    [allEntries, startDate, endDate],
+  );
   const has = entries.length > 0;
+  const dateRangeFilter = (
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-sm text-gray-600">
+        From
+        <input
+          type="date"
+          value={startDate}
+          max={endDate || undefined}
+          onChange={(e) => setStartDate(e.target.value)}
+          className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10"
+        />
+      </label>
+      <label className="flex items-center gap-2 text-sm text-gray-600">
+        To
+        <input
+          type="date"
+          value={endDate}
+          min={startDate || undefined}
+          onChange={(e) => setEndDate(e.target.value)}
+          className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10"
+        />
+      </label>
+      {(startDate || endDate) && (
+        <button
+          type="button"
+          onClick={() => {
+            setStartDate('');
+            setEndDate('');
+          }}
+          className="h-10 rounded-lg px-3 text-sm font-medium text-brand-600 hover:underline"
+        >
+          Clear
+        </button>
+      )}
+    </div>
+  );
   const totalDebit = useMemo(() => entries.reduce((s, e) => s + e.debit, 0), [entries]);
   const totalCredit = useMemo(() => entries.reduce((s, e) => s + e.credit, 0), [entries]);
   const net = totalDebit - totalCredit;
@@ -124,7 +160,7 @@ export default function DealerTransactions() {
   return (
     <ModulePage
       title="Transactions"
-      description={`Every invoice, credit note and payment on your account. Totals in Rs Lacs, entries in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
+      description={`Every invoice, credit note and payment on your account. Totals in Rs in Lakh, entries in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
       actions={has ? [{ label: 'Download Statement', onClick: downloadStatement }] : []}
     >
@@ -132,9 +168,9 @@ export default function DealerTransactions() {
       <KpiStrip
         items={[
           { label: 'Entries', value: has ? formatCount(entries.length) : undefined, icon: 'transactions', tone: 'gray' },
-          { label: 'Total Debits', unit: 'Rs Lacs', value: has ? formatLacsWhole(lacs(totalDebit)) : undefined, icon: 'invoices', tone: 'brand' },
-          { label: 'Total Credits', unit: 'Rs Lacs', value: has ? formatLacsWhole(lacs(totalCredit)) : undefined, icon: 'payments', tone: 'success' },
-          { label: 'Debits less Credits', unit: net < 0 ? 'Rs Lacs Cr' : 'Rs Lacs Dr', value: has ? formatLacsWhole(Math.abs(lacs(net))) : undefined, icon: 'outstanding', tone: 'warning' },
+          { label: 'Total Debits', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(totalDebit)) : undefined, icon: 'invoices', tone: 'brand' },
+          { label: 'Total Credits', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(totalCredit)) : undefined, icon: 'payments', tone: 'success' },
+          { label: 'Debits less Credits', unit: net < 0 ? 'Rs in Lakh Cr' : 'Rs in Lakh Dr', value: has ? formatLacsWhole(Math.abs(lacs(net))) : undefined, icon: 'outstanding', tone: 'warning' },
         ]}
       />
       <DataTable
@@ -143,13 +179,13 @@ export default function DealerTransactions() {
         tabField="type"
         searchPlaceholder="Search reference or particulars"
         searchFields={['ref', 'particulars']}
-        filters={[{ id: 'period', label: 'All Periods', options: PERIODS, match: (r, v) => inPeriod(r.date, v, today) }]}
+        toolbarExtra={dateRangeFilter}
         columns={COLUMNS}
         pageSize={15}
         empty={{
           icon: 'transactions',
-          title: isLoading ? 'Loading transactions…' : 'No transactions yet',
-          hint: isLoading ? undefined : 'Invoices and payments on your account will be listed here.',
+          title: isLoading ? 'Loading transactions…' : allEntries.length > 0 ? 'No transactions in this date range' : 'No transactions yet',
+          hint: isLoading ? undefined : allEntries.length > 0 ? 'Change or clear the dates to see more.' : 'Invoices and payments on your account will be listed here.',
         }}
       />
     </ModulePage>
