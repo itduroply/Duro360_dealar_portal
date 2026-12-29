@@ -156,7 +156,6 @@ export default function DealerInvoices() {
   return (
     <ModulePage
       title="Invoices"
-      description={`Your invoices and credit notes. Totals in Rs in Lakh, documents in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}

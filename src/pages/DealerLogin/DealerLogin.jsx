@@ -6,13 +6,7 @@ import LoginForm from './components/LoginForm.jsx';
 import AnniversaryLogo from './components/AnniversaryLogo.jsx';
 import teamClimb from '../../assets/login-team-climb.png';
 
-// Dealer login page (/login), for Dealers only. Employees and Admins sign
-// in through the separate employee-frontend app. Both apps use the same
-// Supabase backend.
-//
-// Layout: cream story panel on the left (team climbing to the flag), plain
-// sign-in panel on the right. Colours follow the Employee portal login.
-// On mobile they stack and the artwork is hidden.
+
 export default function DealerLogin() {
   const { loginDealer } = useAuth();
   const navigate = useNavigate();
@@ -53,9 +47,7 @@ export default function DealerLogin() {
           </h1>
         </div>
         <p className="relative z-10 mt-5 max-w-sm text-base leading-relaxed text-[#3A3128] lg:text-lg">
-          Stronger partners. Better business.
-          <br />
-          A brighter tomorrow.
+          Stronger partnership and a brighter tomorrow
         </p>
 
         <div className="-mx-6 mt-4 hidden min-h-0 flex-1 items-end justify-center lg:-mx-[4.5rem] lg:flex">

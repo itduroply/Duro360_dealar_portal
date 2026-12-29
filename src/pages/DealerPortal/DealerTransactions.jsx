@@ -160,7 +160,6 @@ export default function DealerTransactions() {
   return (
     <ModulePage
       title="Transactions"
-      description={`Every invoice, credit note and payment on your account. Totals in Rs in Lakh, entries in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
       actions={has ? [{ label: 'Download Statement', onClick: downloadStatement }] : []}
     >

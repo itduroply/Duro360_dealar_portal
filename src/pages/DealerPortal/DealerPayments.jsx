@@ -117,7 +117,6 @@ export default function DealerPayments() {
   return (
     <ModulePage
       title="Payments"
-      description={`Payments you have made to Duroply. Totals in Rs in Lakh, payments in rupees.${lastSynced ? ` Last updated ${formatDateTime(lastSynced)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}

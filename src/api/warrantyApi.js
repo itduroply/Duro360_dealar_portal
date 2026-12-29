@@ -32,6 +32,14 @@ export const warrantyApi = {
     return data;
   },
 
+  // Only the products this dealer is allowed to sell: its own brand list, or
+  // its selling branch's if it has none. A Dealer can pass only its own code.
+  async listProductsForDealer(dealerCode) {
+    const { data, error } = await supabase.rpc('warranty_products_for_dealer', { p_dealer_code: dealerCode });
+    fail(error);
+    return data;
+  },
+
   async list() {
     const { data, error } = await supabase.from('warranty_certificates').select(CERT_COLUMNS).order('created_at', { ascending: false });
     fail(error);

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import ModulePage, { KpiStrip, StatusChip } from '../../components/ModulePage/ModulePage.jsx';
+import ModulePage, { StatusChip } from '../../components/ModulePage/ModulePage.jsx';
 import Panel from '../../components/ModulePage/Panel.jsx';
 import DataTable from '../../components/ModulePage/DataTable.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { outstandingApi } from '../../api/outstandingApi.js';
 import { AGEING_BUCKETS, buildAccount } from '../../utils/outstanding.js';
-import { formatCount, formatDate, formatLacs, formatLacsWhole, formatRupees } from '../../utils/format.js';
+import { formatCount, formatDate, formatLacs, formatRupees } from '../../utils/format.js';
 
 const RUPEES_PER_LAC = 100000;
 const lacs = (rupees) => rupees / RUPEES_PER_LAC;
@@ -103,24 +103,14 @@ export default function DealerOutstanding() {
   }, []);
 
   const { account, items } = useMemo(() => buildAccount(rows), [rows]);
-  const overdueItems = items.filter((i) => i.daysOverdue > 0);
   const has = Boolean(account);
 
   return (
     <ModulePage
       title="Outstanding"
-      description={`What you owe Duroply, by age of document. Totals in Rs in Lakh, documents in rupees.${account?.asOnDate ? ` Balances as on ${formatDate(account.asOnDate)}.` : ''}`}
       live
     >
       {error && <Alert variant="error">{error}</Alert>}
-      <KpiStrip
-        items={[
-          { label: 'Total Outstanding', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(account.outstanding)) : undefined, icon: 'outstanding', tone: 'brand' },
-          { label: 'Overdue', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(account.overdue)) : undefined, icon: 'queries', tone: 'error' },
-          { label: 'Open Items', value: has ? formatCount(items.length) : undefined, icon: 'invoices', tone: 'gray' },
-          { label: 'Overdue Items', value: has ? formatCount(overdueItems.length) : undefined, icon: 'notifications', tone: 'warning' },
-        ]}
-      />
       {has && (
         <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-3">
           <CreditUsage account={account} />

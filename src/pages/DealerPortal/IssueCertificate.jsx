@@ -352,6 +352,7 @@ function FormSection({ section, missing, children }) {
 export default function IssueCertificate() {
   const { dealer } = useDealerPortal();
   const [products, setProducts] = useState([]);
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [program, setProgram] = useState(DEFAULT_PROGRAM);
   const [productIds, setProductIds] = useState([]);
@@ -368,10 +369,13 @@ export default function IssueCertificate() {
 
   useEffect(() => {
     warrantyApi
-      .listProducts()
-      .then(setProducts)
+      .listProductsForDealer(dealer.code)
+      .then((rows) => {
+        setProducts(rows);
+        setProductsLoaded(true);
+      })
       .catch((err) => setLoadError(err.message || 'Could not load the brand list.'));
-  }, []);
+  }, [dealer.code]);
 
   const range = invoiceDateRange();
   const errors = findErrors({ productIds, form, invoiceFile, range });
@@ -547,6 +551,9 @@ export default function IssueCertificate() {
                     </button>
                   ))}
                 </div>
+                {productsLoaded && !products.some((p) => p.program === program) && (
+                  <p className="text-theme-sm text-gray-500">No products are available for you here. Please contact the Duro team.</p>
+                )}
                 <BrandPicker products={products} program={program} selected={productIds} onToggle={toggleProduct} />
                 {shown('brands') && <p className="mt-3 text-theme-xs text-error-500">{shown('brands')}</p>}
               </FormSection>
