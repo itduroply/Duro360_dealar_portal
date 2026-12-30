@@ -9,7 +9,7 @@ import ColumnChart from '../../components/Charts/ColumnChart.jsx';
 import { SERIES_COLORS } from '../../components/Charts/chartTheme.js';
 import { receiptsApi } from '../../api/receiptsApi.js';
 import { financialYear, groupVouchers, lastSixMonths, todayIso } from '../../utils/payments.js';
-import { PERIODS, formatCount, formatDate, formatDateTime, formatLacs, formatLacsWhole, formatRupees, inPeriod, monthLabel } from '../../utils/format.js';
+import { PERIODS, formatCount, formatDate, formatDateTime, formatLacs, formatLakh, formatRupeeWhole, formatRupees, inPeriod, monthLabel } from '../../utils/format.js';
 
 const RUPEES_PER_LAC = 100000;
 const lacs = (rupees) => rupees / RUPEES_PER_LAC;
@@ -23,7 +23,7 @@ function ModeSplit({ vouchers, title }) {
   const byMode = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const max = Math.max(1, ...byMode.map(([, value]) => value));
   return (
-    <Panel title="By Payment Mode" subtitle={`${title}, Rs in Lakh`}>
+    <Panel title="By Payment Mode" subtitle={title}>
       {byMode.length === 0 ? (
         <p className="text-theme-sm text-gray-500">No payments in this period.</p>
       ) : (
@@ -32,7 +32,7 @@ function ModeSplit({ vouchers, title }) {
             <li key={mode}>
               <div className="mb-1.5 flex items-center justify-between gap-3 text-theme-sm">
                 <span className="truncate text-gray-600">{mode}</span>
-                <span className="shrink-0 font-medium tabular-nums text-gray-800">Rs {formatLacs(lacs(value))} Lakh</span>
+                <span className="shrink-0 font-medium tabular-nums text-gray-800">{formatLakh(lacs(value))}</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-gray-100">
                 <div className="h-full rounded-full bg-brand-500" style={{ width: `${(Math.max(0, value) / max) * 100}%` }} />
@@ -120,12 +120,12 @@ export default function DealerPayments() {
       live
     >
       {error && <Alert variant="error">{error}</Alert>}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-4 2xl:gap-5">
         <KpiCard
           label="Paid This Month"
-          unit="Rs in Lakh"
+          unit="Lakh"
           value={has ? lacs(sum(thisMonth)) : undefined}
-          format={formatLacsWhole}
+          format={formatRupeeWhole}
           icon="payments"
           tone="brand"
           note={has ? `${formatCount(thisMonth.length)} payments · 6-month trend` : 'No data yet'}
@@ -133,9 +133,9 @@ export default function DealerPayments() {
         />
         <KpiCard
           label={`Paid in ${fy.label}`}
-          unit="Rs in Lakh"
+          unit="Lakh"
           value={has ? lacs(sum(thisYear)) : undefined}
-          format={formatLacsWhole}
+          format={formatRupeeWhole}
           icon="invoices"
           tone="success"
           note={has ? `${formatCount(thisYear.length)} payments this year` : 'No data yet'}
@@ -143,9 +143,9 @@ export default function DealerPayments() {
         />
         <KpiCard
           label="Last Payment"
-          unit="Rs in Lakh"
+          unit="Lakh"
           value={latest ? lacs(latest.amount) : undefined}
-          format={formatLacsWhole}
+          format={formatRupeeWhole}
           icon="outstanding"
           tone="warning"
           note={latest ? `${formatDate(latest.date)} · ${latest.mode}` : 'No data yet'}
@@ -162,14 +162,14 @@ export default function DealerPayments() {
         />
       </div>
       {has && (
-        <div className={`grid grid-cols-1 gap-4 md:gap-5 ${modes.length > 1 ? 'xl:grid-cols-3' : ''}`}>
+        <div className={`grid grid-cols-1 gap-4 md:gap-5 ${modes.length > 1 ? 'lg:grid-cols-3' : ''}`}>
           <ChartCard
-            className={modes.length > 1 ? 'xl:col-span-2' : ''}
+            className={modes.length > 1 ? 'lg:col-span-2' : ''}
             title="Payments by Month"
-            subtitle="Rs in Lakh"
-            table={{ columns: ['Month', 'Paid (Rs in Lakh)'], rows: labels.map((m, i) => [m, formatLacs(monthly[i])]) }}
+            subtitle="₹ in Lakh"
+            table={{ columns: ['Month', 'Paid (₹ Lakh)'], rows: labels.map((m, i) => [m, formatLacs(monthly[i])]) }}
           >
-            <ColumnChart labels={labels} series={[{ name: 'Paid', color: SERIES_COLORS[0], values: monthly.map((v) => Math.max(0, v)) }]} format={(v) => `${formatLacs(v)} Lakh`} height={230} />
+            <ColumnChart labels={labels} series={[{ name: 'Paid', color: SERIES_COLORS[0], values: monthly.map((v) => Math.max(0, v)) }]} format={formatLakh} height={230} />
           </ChartCard>
           {modes.length > 1 && <ModeSplit vouchers={thisYear} title={fy.label} />}
         </div>

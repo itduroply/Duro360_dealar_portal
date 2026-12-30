@@ -5,7 +5,7 @@ import EmptyState from '../../components/ModulePage/EmptyState.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import SchemeArt from '../../components/Schemes/SchemeArt.jsx';
 import NewBadge from '../../components/Motion/NewBadge.jsx';
-import { formatCount, formatDate, formatLacs } from '../../utils/format.js';
+import { formatCount, formatDate, formatLakh } from '../../utils/format.js';
 import { daysUntil } from '../../utils/schemes.js';
 import { useDealerPortal } from './useDealerPortal.js';
 import { useMySchemes } from './useMySchemes.js';
@@ -57,7 +57,7 @@ function SchemeCard({ scheme, index }) {
           <div className="mb-1.5 flex justify-between text-theme-xs">
             <span className="text-gray-500">Purchases vs target</span>
             <span className="font-medium tabular-nums text-gray-800">
-              {upcoming ? '—' : formatLacs(scheme.achieved)} of {formatLacs(scheme.target)} Lakh
+              {upcoming ? '—' : formatLakh(scheme.achieved)} of {formatLakh(scheme.target)}
             </span>
           </div>
           <div className="h-1.5 rounded-full bg-gray-100">

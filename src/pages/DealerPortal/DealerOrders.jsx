@@ -4,7 +4,7 @@ import Panel from '../../components/ModulePage/Panel.jsx';
 import DataTable from '../../components/ModulePage/DataTable.jsx';
 import EmptyState from '../../components/ModulePage/EmptyState.jsx';
 import { TODAY } from '../../data/sample/dealerSample.js';
-import { PERIODS, addDays, formatCount, formatDate, formatLacs, formatLacsWhole, inPeriod } from '../../utils/format.js';
+import { PERIODS, addDays, formatCount, formatDate, formatLacsWhole, formatLakh, inPeriod } from '../../utils/format.js';
 import { useDealerPortal } from './useDealerPortal.js';
 
 const STAGES = ['Placed', 'Approved', 'Dispatched', 'Delivered'];
@@ -37,8 +37,8 @@ function OrderTracking({ order, invoice }) {
           <dd className="text-theme-sm font-medium text-gray-800">{order.items}</dd>
         </div>
         <div>
-          <dt className="text-theme-xs text-gray-500">Rs in Lakh</dt>
-          <dd className="text-theme-sm font-medium text-gray-800">{formatLacs(order.amount)}</dd>
+          <dt className="text-theme-xs text-gray-500">Amount</dt>
+          <dd className="text-theme-sm font-medium text-gray-800">{formatLakh(order.amount)}</dd>
         </div>
       </dl>
 
@@ -81,7 +81,7 @@ const COLUMNS = [
   { key: 'id', label: 'Order No.' },
   { key: 'date', label: 'Order Date', render: (r) => formatDate(r.date) },
   { key: 'items', label: 'Items', align: 'right' },
-  { key: 'amount', label: 'Amount', align: 'right', render: (r) => formatLacs(r.amount) },
+  { key: 'amount', label: 'Amount', align: 'right', render: (r) => formatLakh(r.amount) },
   { key: 'status', label: 'Status', render: (r) => <StatusChip status={r.status} /> },
 ];
 
@@ -96,7 +96,7 @@ export default function DealerOrders() {
   const selected = orders.find((o) => o.id === selectedId);
 
   return (
-    <ModulePage title="Orders" description="Your orders with Duroply and where each one is. All amounts in Rs in Lakh.">
+    <ModulePage title="Orders" description="Your orders with Duroply and where each one is. All amounts in ₹ Lakh.">
       <KpiStrip
         items={[
           { label: 'Orders in FY 26-27', value: has ? formatCount(live.length) : undefined, icon: 'orders', tone: 'brand' },
@@ -104,7 +104,7 @@ export default function DealerOrders() {
           { label: 'On the Way', value: count(['Dispatched']), icon: 'dealers', tone: 'success' },
           {
             label: 'Order Value This Month',
-            unit: 'Rs in Lakh',
+            prefix: '₹', unit: 'Lakh',
             value: has ? formatLacsWhole(live.filter((o) => inPeriod(o.date, 'This Month', TODAY)).reduce((s, o) => s + o.amount, 0)) : undefined,
             icon: 'payments',
             tone: 'gray',

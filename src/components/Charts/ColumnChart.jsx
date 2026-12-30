@@ -5,8 +5,9 @@ import { AXIS_TEXT, GRID_COLOR, LABEL_TEXT, formatTick, niceTicks, roundedTopBar
 const PAD = { top: 20, right: 8, bottom: 28, left: 44 };
 
 // `animate` grows the columns up from the axis on first render, one month
-// after another (used on the Dealer dashboard).
-export default function ColumnChart({ labels, series, format = formatTick, height = 260, animate = false }) {
+// after another. `colors` gives each column its own colour, for one series
+// over ordered groups such as ageing buckets; `maxBar` is the widest a column gets.
+export default function ColumnChart({ labels, series, format = formatTick, height = 260, animate = false, colors, maxBar = 24 }) {
   const [ref, width] = useElementWidth();
   const [hover, setHover] = useState(null);
 
@@ -15,7 +16,7 @@ export default function ColumnChart({ labels, series, format = formatTick, heigh
   const ticks = niceTicks(Math.max(...series.flatMap((s) => s.values)));
   const max = ticks[ticks.length - 1];
   const band = labels.length ? plotW / labels.length : 0;
-  const barW = Math.max(4, Math.min(24, (band * 0.6 - (series.length - 1) * 2) / series.length));
+  const barW = Math.max(4, Math.min(maxBar, (band * 0.6 - (series.length - 1) * 2) / series.length));
   const groupW = barW * series.length + (series.length - 1) * 2;
   const y = (v) => PAD.top + plotH - (v / max) * plotH;
   const showCapLabels = series.length === 1 && band >= 34;
@@ -44,7 +45,7 @@ export default function ColumnChart({ labels, series, format = formatTick, heigh
                     <path
                       key={s.name}
                       d={roundedTopBar(gx + si * (barW + 2), top, barW, PAD.top + plotH - top)}
-                      fill={s.color}
+                      fill={colors?.[i] ?? s.color}
                       opacity={hover === null || isHover ? 1 : 0.55}
                       className={animate ? 'animate-grow-y transition-opacity' : undefined}
                       style={animate ? { transformBox: 'fill-box', transformOrigin: 'bottom', animationDelay: `${i * 70 + si * 35}ms` } : undefined}
@@ -84,7 +85,7 @@ export default function ColumnChart({ labels, series, format = formatTick, heigh
           y={PAD.top}
           containerWidth={width}
           title={labels[hover]}
-          rows={series.map((s) => ({ name: s.name, color: s.color, value: format(s.values[hover]) }))}
+          rows={series.map((s) => ({ name: s.name, color: colors?.[hover] ?? s.color, value: format(s.values[hover]) }))}
         />
       )}
     </div>

@@ -167,9 +167,9 @@ export default function DealerTransactions() {
       <KpiStrip
         items={[
           { label: 'Entries', value: has ? formatCount(entries.length) : undefined, icon: 'transactions', tone: 'gray' },
-          { label: 'Total Debits', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(totalDebit)) : undefined, icon: 'invoices', tone: 'brand' },
-          { label: 'Total Credits', unit: 'Rs in Lakh', value: has ? formatLacsWhole(lacs(totalCredit)) : undefined, icon: 'payments', tone: 'success' },
-          { label: 'Debits less Credits', unit: net < 0 ? 'Rs in Lakh Cr' : 'Rs in Lakh Dr', value: has ? formatLacsWhole(Math.abs(lacs(net))) : undefined, icon: 'outstanding', tone: 'warning' },
+          { label: 'Total Debits', prefix: '₹', unit: 'Lakh', value: has ? formatLacsWhole(lacs(totalDebit)) : undefined, icon: 'invoices', tone: 'brand' },
+          { label: 'Total Credits', prefix: '₹', unit: 'Lakh', value: has ? formatLacsWhole(lacs(totalCredit)) : undefined, icon: 'payments', tone: 'success' },
+          { label: 'Debits less Credits', prefix: '₹', unit: net < 0 ? 'Lakh Cr' : 'Lakh Dr', value: has ? formatLacsWhole(Math.abs(lacs(net))) : undefined, icon: 'outstanding', tone: 'warning' },
         ]}
       />
       <DataTable

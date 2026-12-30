@@ -1,25 +1,28 @@
 import { useMemo, useState } from 'react';
-import ModulePage, { KpiStrip, TabBar } from '../../components/ModulePage/ModulePage.jsx';
+import ModulePage, { TabBar } from '../../components/ModulePage/ModulePage.jsx';
 import EmptyState from '../../components/ModulePage/EmptyState.jsx';
-import ChartCard from '../../components/Charts/ChartCard.jsx';
-import { SERIES_COLORS } from '../../components/Charts/chartTheme.js';
+import { ORDINAL_BLUE, SERIES_COLORS } from '../../components/Charts/chartTheme.js';
+import { TABLE, TABLE_HEAD, TABLE_ROW, TD, TD_PRIMARY, TH } from '../../components/common/tableStyles.js';
 import { NAV_ICONS } from '../../components/Sidebar/navIcons.jsx';
 import ReportChart, { legendFor } from '../Reports/ReportChart.jsx';
 import { AGEING_BUCKETS } from '../../data/sample/dealerSample.js';
 import { downloadCsv } from '../../utils/csv.js';
-import { formatCount, formatLacs, formatLacsWhole, monthLabel } from '../../utils/format.js';
+import { formatCount, formatLacs, formatLakh, formatRupeeWhole, monthLabel } from '../../utils/format.js';
 import { useDealerPortal } from './useDealerPortal.js';
 
 const [BLUE, ORANGE] = SERIES_COLORS;
 const RANGES = { '3 Months': 3, '6 Months': 6 };
-const BUCKET_COLORS = { '0–30': '#1baf7a', '31–60': '#eda100', '61–90': '#eb6834', '90+': '#d92d20' };
-const lacs = (v) => `${formatLacs(v)} Lakh`;
 const sum = (list) => list.reduce((s, v) => s + v, 0);
+const share = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '—');
 
-// Report definitions for one Dealer, built from that Dealer's own data.
-// Same shape as pages/Reports/reportDefinitions.js, so ReportChart draws them.
+// Report definitions for one Dealer, built from that Dealer's own data. Each
+// `build` returns:
+//   hero   { label, value, unit }: the one figure the report is about
+//   stats  the supporting figures, listed under it
+//   chart  drawn by ReportChart
+//   table  { columns, rows, total }: the same figures in rows; rows go to the CSV
 function dealerReports(sample) {
-  const { monthly, account, orders } = sample;
+  const { monthly, account } = sample;
   const last = (list, n) => list.slice(-n);
   return [
     {
@@ -31,14 +34,20 @@ function dealerReports(sample) {
         const labels = last(monthly.months, n).map(monthLabel);
         const values = last(monthly.purchases, n);
         const counts = last(monthly.orderCount, n);
+        const best = values.indexOf(Math.max(...values));
         return {
-          summary: [
-            { label: 'Order Value', value: formatLacsWhole(sum(values)), unit: 'Rs in Lakh' },
+          hero: { label: 'Order value', value: formatRupeeWhole(sum(values)), unit: 'Lakh' },
+          stats: [
             { label: 'Orders', value: formatCount(sum(counts)) },
-            { label: 'Average per Month', value: formatLacsWhole(sum(values) / n), unit: 'Rs in Lakh' },
+            { label: 'Average per month', value: formatLakh(sum(values) / n) },
+            { label: 'Highest month', value: labels[best], note: formatLakh(values[best]) },
           ],
-          chart: { type: 'column', title: 'Order value by month', subtitle: 'Rs in Lakh', labels, series: [{ name: 'Order value', color: BLUE, values }], format: lacs },
-          table: { columns: ['Month', 'Orders', 'Order Value (Rs in Lakh)'], rows: labels.map((m, i) => [m, counts[i], formatLacs(values[i])]) },
+          chart: { type: 'area', title: 'Order value by month', subtitle: '₹ in Lakh', labels, series: [{ name: 'Order value', color: BLUE, values }], format: formatLakh },
+          table: {
+            columns: ['Month', 'Orders', 'Order Value (₹ Lakh)'],
+            rows: labels.map((m, i) => [m, counts[i], formatLacs(values[i])]),
+            total: ['Total', formatCount(sum(counts)), formatLacs(sum(values))],
+          },
         };
       },
     },
@@ -52,23 +61,28 @@ function dealerReports(sample) {
         const invoiced = last(monthly.invoiced, n);
         const paid = last(monthly.paid, n);
         return {
-          summary: [
-            { label: 'Invoiced', value: formatLacsWhole(sum(invoiced)), unit: 'Rs in Lakh' },
-            { label: 'Paid', value: formatLacsWhole(sum(paid)), unit: 'Rs in Lakh' },
-            { label: 'Paid vs Invoiced', value: sum(invoiced) ? `${Math.round((sum(paid) / sum(invoiced)) * 100)}%` : '—' },
+          hero: { label: 'Paid against invoiced', value: share(sum(paid), sum(invoiced)) },
+          stats: [
+            { label: 'Invoiced', value: formatLakh(sum(invoiced)) },
+            { label: 'Paid', value: formatLakh(sum(paid)) },
+            { label: 'Invoiced less paid', value: formatLakh(sum(invoiced) - sum(paid)) },
           ],
           chart: {
-            type: 'line',
+            type: 'area',
             title: 'Invoiced and paid by month',
-            subtitle: 'Rs in Lakh',
+            subtitle: '₹ in Lakh',
             labels,
             series: [
               { name: 'Invoiced', color: BLUE, values: invoiced },
               { name: 'Paid', color: ORANGE, values: paid },
             ],
-            format: lacs,
+            format: formatLakh,
           },
-          table: { columns: ['Month', 'Invoiced (Rs in Lakh)', 'Paid (Rs in Lakh)'], rows: labels.map((m, i) => [m, formatLacs(invoiced[i]), formatLacs(paid[i])]) },
+          table: {
+            columns: ['Month', 'Invoiced (₹ Lakh)', 'Paid (₹ Lakh)'],
+            rows: labels.map((m, i) => [m, formatLacs(invoiced[i]), formatLacs(paid[i])]),
+            total: ['Total', formatLacs(sum(invoiced)), formatLacs(sum(paid))],
+          },
         };
       },
     },
@@ -76,36 +90,29 @@ function dealerReports(sample) {
       name: 'Outstanding Ageing',
       icon: 'outstanding',
       about: 'Current outstanding split by debtors ageing buckets.',
-      build: () => ({
-        summary: [
-          { label: 'Outstanding', value: formatLacsWhole(account.outstanding), unit: 'Rs in Lakh' },
-          { label: 'Overdue', value: formatLacsWhole(account.overdue), unit: 'Rs in Lakh' },
-          { label: 'Over 90 Days', value: formatLacsWhole(account.buckets['90+']), unit: 'Rs in Lakh' },
-        ],
-        chart: {
-          type: 'stacked',
-          title: 'Outstanding by age',
-          subtitle: 'Rs in Lakh',
-          parts: AGEING_BUCKETS.map((b) => ({ label: `${b} Days`, value: account.buckets[b], color: BUCKET_COLORS[b] })),
-          format: formatLacs,
-        },
-        table: { columns: ['Age (Days)', 'Outstanding (Rs in Lakh)'], rows: AGEING_BUCKETS.map((b) => [b, formatLacs(account.buckets[b])]) },
-      }),
-    },
-    {
-      name: 'Order Status',
-      icon: 'dashboard',
-      about: 'Your orders this financial year by current status.',
       build: () => {
-        const rows = ['Pending', 'Approved', 'Dispatched', 'Delivered', 'Cancelled'].map((s) => ({ label: s, value: orders.filter((o) => o.status === s).length }));
+        const { outstanding, overdue, buckets } = account;
         return {
-          summary: [
-            { label: 'Orders', value: formatCount(orders.length) },
-            { label: 'Delivered', value: formatCount(rows[3].value) },
-            { label: 'Cancelled', value: formatCount(rows[4].value) },
+          hero: { label: 'Outstanding', value: formatRupeeWhole(outstanding), unit: 'Lakh' },
+          stats: [
+            { label: 'Overdue', value: formatLakh(overdue), note: `${share(overdue, outstanding)} of outstanding` },
+            { label: 'Over 90 days', value: formatLakh(buckets['90+']), note: `${share(buckets['90+'], outstanding)} of outstanding` },
           ],
-          chart: { type: 'bars', title: 'Orders by status', subtitle: 'FY 26-27', rows, format: formatCount },
-          table: { columns: ['Status', 'Orders'], rows: rows.map((r) => [r.label, r.value]) },
+          chart: {
+            type: 'column',
+            title: 'Outstanding by age',
+            subtitle: 'By age of document, ₹ in Lakh',
+            labels: AGEING_BUCKETS.map((b) => `${b} Days`),
+            series: [{ name: 'Outstanding', color: BLUE, values: AGEING_BUCKETS.map((b) => buckets[b]) }],
+            colors: ORDINAL_BLUE, // older debt = darker
+            maxBar: 44,
+            format: formatLakh,
+          },
+          table: {
+            columns: ['Age (Days)', 'Share', 'Outstanding (₹ Lakh)'],
+            rows: AGEING_BUCKETS.map((b) => [b, share(buckets[b], outstanding), formatLacs(buckets[b])]),
+            total: ['Total', outstanding ? '100%' : '—', formatLacs(outstanding)],
+          },
         };
       },
     },
@@ -120,7 +127,108 @@ function DownloadIcon() {
   );
 }
 
-// Dealer-specific reports: report list on the left, the chosen report on the right.
+// The report's figures in one line above the chart: the main figure first and
+// larger, then the supporting ones, split by thin rules.
+function Headline({ hero, stats, period, icon: Icon }) {
+  return (
+    <div className="grid grid-cols-1 gap-5 border-b border-gray-100 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)] lg:items-center">
+      <div className="flex items-center gap-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 [&_svg]:h-7 [&_svg]:w-7">
+          <Icon />
+        </span>
+        <div className="min-w-0">
+          <p className="text-theme-sm font-medium text-gray-600">{hero.label}</p>
+          <p className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap">
+            <span className="text-4xl font-semibold leading-none tracking-tight text-gray-900">{hero.value}</span>
+            {hero.unit && <span className="text-theme-sm text-gray-500">{hero.unit}</span>}
+          </p>
+          <p className="mt-1.5 text-theme-xs text-gray-500">{period}</p>
+        </div>
+      </div>
+      <dl className={`grid grid-cols-1 gap-y-3 sm:gap-y-0 ${stats.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+        {stats.map((s) => (
+          <div key={s.label} className="flex items-baseline justify-between gap-3 sm:block sm:self-stretch sm:border-l sm:border-gray-200 sm:px-4">
+            <dt className="text-theme-xs font-medium text-gray-500">{s.label}</dt>
+            <dd className="text-right sm:mt-1 sm:text-left">
+              <span className="block whitespace-nowrap text-lg font-semibold text-gray-800">{s.value}</span>
+              {s.note && <span className="block text-theme-xs text-gray-500">{s.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function ChartArea({ chart }) {
+  const legend = legendFor(chart);
+  return (
+    <div className="flex min-w-0 flex-col p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-gray-800">{chart.title}</h3>
+          <p className="mt-0.5 text-theme-xs text-gray-500">{chart.subtitle}</p>
+        </div>
+        {legend.length > 0 && (
+          <ul className="flex flex-wrap gap-4">
+            {legend.map((l) => (
+              <li key={l.name} className="flex items-center gap-2 text-theme-xs font-medium text-gray-600">
+                <span className="h-0.5 w-4 rounded-full" style={{ background: l.color }} aria-hidden="true" />
+                {l.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <ReportChart chart={chart} />
+    </div>
+  );
+}
+
+function DetailTable({ table }) {
+  const align = (i) => (i > 0 ? 'text-right tabular-nums' : '');
+  return (
+    <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <h3 className="px-5 py-4 text-base font-semibold text-gray-800 sm:px-6">Details</h3>
+      <div className="custom-scrollbar overflow-x-auto border-t border-gray-100">
+        <table className={TABLE}>
+          <thead className={TABLE_HEAD}>
+            <tr>
+              {table.columns.map((c, i) => (
+                <th key={c} className={`${TH} ${align(i)}`}>
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row) => (
+              <tr key={row[0]} className={TABLE_ROW}>
+                {row.map((cell, i) => (
+                  <td key={table.columns[i]} className={`${TD} ${i === 0 ? TD_PRIMARY : align(i)}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t border-gray-200 bg-gray-50">
+              {table.total.map((cell, i) => (
+                <td key={table.columns[i]} className={`${TD} ${align(i)}`}>
+                  <span className="font-semibold text-gray-800">{cell}</span>
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// Dealer reports: one tab per report, then its figures above the chart,
+// and the same figures in a table.
 export default function DealerReports() {
   const { dealer, sample } = useDealerPortal();
   const reports = useMemo(() => dealerReports(sample), [sample]);
@@ -130,70 +238,44 @@ export default function DealerReports() {
 
   const report = reports.find((r) => r.name === activeName);
   const view = useMemo(() => (hasData ? report.build(RANGES[range]) : null), [hasData, report, range]);
+  const icons = Object.fromEntries(reports.map((r) => [r.name, NAV_ICONS[r.icon]]));
 
   return (
-    <ModulePage title="Reports" description="Reports drawn from your own account data. All amounts in Rs in Lakh.">
-      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-4">
-        <nav className="self-start rounded-2xl border border-gray-200 bg-white p-2" aria-label="Reports">
-          <p className="px-3 pb-1 pt-2 text-theme-xs font-medium uppercase tracking-wide text-gray-400">My Reports</p>
-          <ul>
-            {reports.map((r) => {
-              const Icon = NAV_ICONS[r.icon];
-              const isActive = r.name === activeName;
-              return (
-                <li key={r.name}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveName(r.name)}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-theme-sm font-medium transition-colors ${
-                      isActive ? 'bg-brand-50 text-brand-500' : 'text-gray-600 hover:bg-gray-50'
-                    }`}
-                  >
-                    <span className={isActive ? 'text-brand-500' : 'text-gray-400'}>
-                      <Icon />
-                    </span>
-                    {r.name}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+    <ModulePage title="Reports">
+      <TabBar tabs={reports.map((r) => r.name)} active={activeName} onChange={setActiveName} icons={icons} />
 
-        <div className="flex min-w-0 flex-col gap-4 md:gap-5 lg:col-span-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">{report.name}</h3>
-              <p className="mt-0.5 text-theme-sm text-gray-500">{report.about}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              {report.monthly && <TabBar tabs={Object.keys(RANGES)} active={range} onChange={setRange} />}
-              <button
-                type="button"
-                disabled={!view}
-                onClick={() => downloadCsv(`${report.name} ${dealer.code}`, view.table)}
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-theme-sm font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <DownloadIcon />
-                CSV
-              </button>
-            </div>
-          </div>
-
-          {view ? (
-            <>
-              <KpiStrip items={view.summary} />
-              <ChartCard title={view.chart.title} subtitle={view.chart.subtitle} legend={legendFor(view.chart)} table={view.table}>
-                <ReportChart chart={view.chart} />
-              </ChartCard>
-            </>
-          ) : (
-            <div className="rounded-2xl border border-gray-200 bg-white">
-              <EmptyState icon="reports" title="No data yet" hint="This report will fill in once your account data is connected." />
-            </div>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-theme-sm text-gray-500">{report.about}</p>
+        <div className="flex items-center gap-2">
+          {report.monthly && <TabBar tabs={Object.keys(RANGES)} active={range} onChange={setRange} />}
+          <button
+            type="button"
+            disabled={!view}
+            onClick={() => downloadCsv(`${report.name} ${dealer.code}`, view.table)}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-theme-sm font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <DownloadIcon />
+            Download CSV
+          </button>
         </div>
       </div>
+
+      {view ? (
+        <>
+          <section
+            key={activeName}
+            className="animate-fade-in-up overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm"
+          >
+            <Headline icon={icons[activeName]} hero={view.hero} stats={view.stats} period={report.monthly ? `Last ${range.toLowerCase()}` : 'As of now'} />
+            <ChartArea chart={view.chart} />
+          </section>
+          <DetailTable table={view.table} />
+        </>
+      ) : (
+        <div className="rounded-2xl border border-gray-200 bg-white">
+          <EmptyState icon="reports" title="No data yet" hint="This report will fill in once your account data is connected." />
+        </div>
+      )}
     </ModulePage>
   );
 }

@@ -120,7 +120,7 @@ export const ANNEXURE_A = [
   tower('Tower Solitare', 11),
   tower('Tower Platinum', 18),
   tower('Tower Prime', 15),
-  tower('Tower Prime - HMR', 15),
+  tower('Tower Prime - HMR', 11),
 ];
 
 const squash = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');

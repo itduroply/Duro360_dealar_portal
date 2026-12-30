@@ -12,6 +12,20 @@ export function formatLacsWhole(value) {
   return Math.round(Math.round(value * 10) / 10).toLocaleString('en-IN');
 }
 
+// Puts the rupee sign before a formatted number: '647' -> '₹647', '-5' -> '-₹5'.
+const withRupee = (text) => (text === '—' ? text : text.startsWith('-') ? `-₹${text.slice(1)}` : `₹${text}`);
+
+// Amounts in lakh as the Dealer Portal shows them: 646.6 -> '₹646.6 Lakh'.
+export function formatLakh(value) {
+  const text = withRupee(formatLacs(value));
+  return text === '—' ? text : `${text} Lakh`;
+}
+
+// KPI tiles: '₹647'. The tile shows "Lakh" beside it as its unit.
+export function formatRupeeWhole(value) {
+  return withRupee(formatLacsWhole(value));
+}
+
 // Per-document amounts a Dealer reads on their own invoices, in rupees:
 // 480250.5 -> '₹4,80,250.50', -480250.5 -> '-₹4,80,250.50'.
 export function formatRupees(value) {

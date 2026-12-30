@@ -14,9 +14,9 @@ function parse(value) {
  * Counts a number up from 0 to `value` over `duration` ms, keeping the same
  * en-IN formatting and decimals as the final value. `minDigits` pads with
  * leading zeros (2 -> "02"). Non-numbers are shown as they are; with reduced
- * motion the final value shows at once.
+ * motion the final value shows at once. `prefix` goes before the number ('₹').
  */
-export default function CountUp({ value, duration = 900, minDigits = 1 }) {
+export default function CountUp({ value, duration = 900, minDigits = 1, prefix = '' }) {
   const parsed = parse(value);
   const [shown, setShown] = useState(parsed && !prefersReducedMotion() ? 0 : parsed?.n);
 
@@ -40,9 +40,10 @@ export default function CountUp({ value, duration = 900, minDigits = 1 }) {
   }, [parsed?.n, duration]);
 
   if (!parsed) return value ?? '—';
-  return Number(shown).toLocaleString('en-IN', {
+  const text = Math.abs(Number(shown)).toLocaleString('en-IN', {
     minimumIntegerDigits: minDigits,
     minimumFractionDigits: parsed.decimals,
     maximumFractionDigits: parsed.decimals,
   });
+  return `${parsed.n < 0 ? '-' : ''}${prefix}${text}`;
 }

@@ -36,32 +36,33 @@ function Sparkline({ values, color }) {
 /**
  * One dashboard KPI tile: icon, label, number, an optional unit, a short
  * note and a sparkline. `value` is a number; `format` turns it into the
- * shown text.
+ * shown text. Compact from lg to 2xl, where four tiles share one row beside the
+ * sidebar.
  */
 export default function KpiCard({ label, unit, value, format = String, icon, tone = 'brand', note, trend }) {
   const t = TONES[tone] || TONES.brand;
   const Icon = icon ? NAV_ICONS[icon] : null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-5 shadow-theme-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white p-5 shadow-theme-sm lg:p-4 2xl:p-5">
       <span className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br ${t.glow} to-transparent opacity-80`} aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-theme-sm font-medium text-gray-800">{label}</p>
           <p className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-[32px] font-semibold leading-none text-gray-900 tabular-nums">
+            <span className="whitespace-nowrap text-[32px] font-semibold leading-none text-gray-900 tabular-nums lg:text-2xl lg:leading-none 2xl:text-[32px] 2xl:leading-none">
               {value === null || value === undefined ? '—' : format(value)}
             </span>
-            {unit && <span className="text-theme-xs text-gray-400">{unit}</span>}
+            {unit && value != null && <span className="text-theme-xs text-gray-400">{unit}</span>}
           </p>
         </div>
         {Icon && (
-          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl [&_svg]:h-7 [&_svg]:w-7 ${t.chip}`}>
+          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl lg:hidden xl:flex xl:h-10 xl:w-10 xl:rounded-xl 2xl:h-14 2xl:w-14 2xl:rounded-2xl [&_svg]:h-7 [&_svg]:w-7 xl:[&_svg]:h-5 xl:[&_svg]:w-5 2xl:[&_svg]:h-7 2xl:[&_svg]:w-7 ${t.chip}`}>
             <Icon />
           </span>
         )}
       </div>
-      <div className="relative mt-4 flex items-end justify-between gap-3">
+      <div className="relative mt-4 flex items-end justify-between gap-3 lg:flex-col lg:items-start xl:flex-row xl:items-end">
         <p className="min-w-0 text-theme-xs text-gray-500">{note}</p>
         <Sparkline values={trend} color={t.line} />
       </div>

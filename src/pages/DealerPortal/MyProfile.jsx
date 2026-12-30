@@ -4,7 +4,7 @@ import Alert from '../../components/common/Alert.jsx';
 import { PendingButton } from '../../components/ModulePage/ModulePage.jsx';
 import Panel from '../../components/ModulePage/Panel.jsx';
 import { LABEL } from '../../components/common/formStyles.js';
-import { formatDate, formatLacs } from '../../utils/format.js';
+import { formatDate, formatLakh } from '../../utils/format.js';
 import { useDealerPortal } from './useDealerPortal.js';
 
 const NOT_IN_MASTER = 'Not in master data yet';
@@ -129,8 +129,8 @@ function ChangeRequest() {
 // The Dealer's own master record (real data from dealer_directory).
 export default function MyProfile() {
   const { dealer, record, recordState } = useDealerPortal();
-  // dealer_directory stores the credit limit in rupees; the portal shows Rs in Lakh.
-  const creditLimit = record?.credit_limit != null ? `Rs ${formatLacs(record.credit_limit / 100000)} Lakh` : null;
+  // dealer_directory stores the credit limit in rupees; the portal shows ₹ in Lakh.
+  const creditLimit = record?.credit_limit != null ? formatLakh(record.credit_limit / 100000) : null;
 
   return (
     <div>

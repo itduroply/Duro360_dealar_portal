@@ -16,7 +16,7 @@ export function schemeStatus(scheme, today = todayIso()) {
 }
 
 export function schemeRule(scheme) {
-  return `${Number(scheme.incentive_rate)}% of purchase value on reaching Rs ${Number(scheme.purchase_target)} Lakh in the scheme period.`;
+  return `${Number(scheme.incentive_rate)}% of purchase value on reaching ₹${Number(scheme.purchase_target)} Lakh in the scheme period.`;
 }
 
 // A scheme created in the last `days` days counts as new (shows a "New"

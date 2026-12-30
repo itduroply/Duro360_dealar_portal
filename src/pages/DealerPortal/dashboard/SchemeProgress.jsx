@@ -3,7 +3,7 @@ import Panel from '../../../components/ModulePage/Panel.jsx';
 import EmptyState from '../../../components/ModulePage/EmptyState.jsx';
 import { SchemeBackdrop } from '../../../components/Schemes/SchemeArt.jsx';
 import NewBadge from '../../../components/Motion/NewBadge.jsx';
-import { formatDate, formatLacs } from '../../../utils/format.js';
+import { formatDate, formatLakh } from '../../../utils/format.js';
 
 // Active schemes from the Console, each with a small copy of its scene and
 // a bar for purchase value against target.
@@ -12,7 +12,7 @@ export default function SchemeProgress({ schemes, isLoading }) {
   return (
     <Panel
       title="Scheme Progress"
-      subtitle="Purchase value against target, Rs in Lakh"
+      subtitle="Purchase value against target"
       right={<Link to="/dealer/schemes" className="text-theme-sm font-medium text-brand-500 hover:text-brand-600">See all</Link>}
     >
       {isLoading ? (
@@ -35,7 +35,7 @@ export default function SchemeProgress({ schemes, isLoading }) {
                       {s.isNew && <NewBadge />}
                     </p>
                     <p className="shrink-0 text-theme-xs tabular-nums text-gray-500">
-                      <span className="font-semibold text-gray-800">{formatLacs(s.achieved)}</span> / {formatLacs(s.target)} Rs in Lakh
+                      <span className="font-semibold text-gray-800">{formatLakh(s.achieved)}</span> / {formatLakh(s.target)}
                     </p>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100">

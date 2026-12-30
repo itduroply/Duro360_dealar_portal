@@ -8,17 +8,15 @@ import StackedBar from '../../components/Charts/StackedBar.jsx';
 import { SERIES_COLORS } from '../../components/Charts/chartTheme.js';
 import Alert from '../../components/common/Alert.jsx';
 import { AGEING_BUCKETS } from '../../utils/outstanding.js';
-import { formatCount, formatDate, formatLacs, formatLacsWhole, formatRupees, monthLabel } from '../../utils/format.js';
+import { formatCount, formatDate, formatLacs, formatLakh, formatRupeeWhole, formatRupees, monthLabel } from '../../utils/format.js';
 import { useDealerPortal } from './useDealerPortal.js';
 import KpiCard from './dashboard/KpiCard.jsx';
 import WelcomeBanner from './dashboard/WelcomeBanner.jsx';
-import CreditGauge from './dashboard/CreditGauge.jsx';
 import { useMyQueries } from './useMyQueries.js';
 import { useDashboardData } from './dashboard/useDashboardData.js';
 
 const [BLUE, ORANGE] = SERIES_COLORS;
 const BUCKET_COLORS = { '0–30': '#1baf7a', '31–60': '#eda100', '61–90': '#eb6834', '90+': '#d92d20' };
-const lacs = (v) => `${formatLacs(v)} Lakh`;
 
 function SeeAll({ to }) {
   return (
@@ -28,21 +26,15 @@ function SeeAll({ to }) {
   );
 }
 
-// Credit limit used, outstanding split by document age, and the next
-// documents falling due.
+// Outstanding split by document age, and the next documents falling due.
 function OutstandingSnapshot({ account, dueNext }) {
   return (
-    <Panel title="Outstanding by Age" subtitle="Rs in Lakh" right={<SeeAll to="/dealer/outstanding" />}>
+    <Panel title="Outstanding by Age" right={<SeeAll to="/dealer/outstanding" />}>
       {account ? (
         <>
-          {account.creditLimit && (
-            <div className="mb-5 border-b border-gray-100 pb-5">
-              <CreditGauge used={account.outstanding} limit={account.creditLimit} />
-            </div>
-          )}
           <StackedBar
             parts={AGEING_BUCKETS.map((b) => ({ label: `${b} Days`, value: account.buckets[b], color: BUCKET_COLORS[b] }))}
-            format={(v) => `Rs ${formatLacs(v)} Lakh`}
+            format={formatLakh}
           />
           <p className="mb-2 mt-5 text-theme-xs font-medium uppercase tracking-wide text-gray-400">Due next</p>
           {dueNext.length === 0 ? (
@@ -151,21 +143,21 @@ export default function DealerDashboard() {
         {data.errors.length > 0 && <Alert variant="error">Could not load your {data.errors.join(', ')}. Please refresh the page.</Alert>}
         <WelcomeBanner name={dealer.name} code={dealer.code} />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-4 2xl:gap-5">
           <KpiCard
             label="Outstanding"
-            unit="Rs in Lakh"
+            unit="Lakh"
             value={account ? account.outstanding : undefined}
-            format={formatLacsWhole}
+            format={formatRupeeWhole}
             icon="outstanding"
             tone="brand"
-            note={account ? `Rs ${formatLacsWhole(account.overdue)} Lakh overdue` : emptyNote}
+            note={account ? `${formatRupeeWhole(account.overdue)} Lakh overdue` : emptyNote}
           />
           <KpiCard
             label="Purchases This Month"
-            unit="Rs in Lakh"
+            unit="Lakh"
             value={activity ? latest(purchases) : undefined}
-            format={formatLacsWhole}
+            format={formatRupeeWhole}
             icon="orders"
             tone="success"
             note={activity ? 'Sales invoices · 6-month trend' : emptyNote}
@@ -173,9 +165,9 @@ export default function DealerDashboard() {
           />
           <KpiCard
             label="Payments This Month"
-            unit="Rs in Lakh"
+            unit="Lakh"
             value={activity ? latest(paid) : undefined}
-            format={formatLacsWhole}
+            format={formatRupeeWhole}
             icon="payments"
             tone="warning"
             note={activity ? 'Payments made · 6-month trend' : emptyNote}
@@ -196,13 +188,13 @@ export default function DealerDashboard() {
             <ChartCard
               className="xl:col-span-2"
               title="Purchases and Payments"
-              subtitle="Sales invoices and payments made each month, Rs in Lakh"
+              subtitle="Sales invoices and payments made each month, ₹ in Lakh"
               legend={[
                 { name: 'Purchases', color: BLUE, shape: 'box' },
                 { name: 'Payments', color: ORANGE, shape: 'box' },
               ]}
               table={{
-                columns: ['Month', 'Purchases (Rs in Lakh)', 'Payments (Rs in Lakh)'],
+                columns: ['Month', 'Purchases (₹ Lakh)', 'Payments (₹ Lakh)'],
                 rows: labels.map((m, i) => [m, formatLacs(purchases[i]), formatLacs(paid[i])]),
               }}
             >
@@ -212,7 +204,7 @@ export default function DealerDashboard() {
                   { name: 'Purchases', color: BLUE, values: purchases.map((v) => Math.max(0, v)) },
                   { name: 'Payments', color: ORANGE, values: paid.map((v) => Math.max(0, v)) },
                 ]}
-                format={lacs}
+                format={formatLakh}
                 height={390}
               />
             </ChartCard>

@@ -14,7 +14,7 @@ const TONES = {
  * mobile) instead of a row of large separate boxes.
  *
  *   <KpiStrip items={[{ label: 'Total Orders', icon: 'orders', tone: 'brand' },
- *                     { label: 'Order Value', unit: 'Rs in Lakh', value: 12 }]} />
+ *                     { label: 'Order Value', prefix: '₹', unit: 'Lakh', value: 12 }]} />
  *
  * `icon` is a sidebar key from components/Sidebar/navIcons.jsx. `value`
  * falls back to "—" while there is no data; numbers count up from 0 and the
@@ -48,10 +48,10 @@ export default function KpiStrip({ items, bare = false }) {
             <div className="min-w-0">
               <p className="truncate text-theme-xs font-medium text-gray-500">{item.label}</p>
               <p className="mt-0.5 flex min-w-0 items-baseline gap-1.5">
-                <span className="truncate text-xl font-semibold text-gray-800" title={String(item.value ?? '')}>
-                  <CountUp value={item.value} />
+                <span className="truncate text-xl font-semibold text-gray-800" title={item.value == null ? '' : [`${item.prefix ?? ''}${item.value}`, item.unit].filter(Boolean).join(' ')}>
+                  <CountUp value={item.value} prefix={item.prefix} />
                 </span>
-                {item.unit && <span className="shrink-0 text-theme-xs text-gray-400">{item.unit}</span>}
+                {item.unit && item.value != null && <span className="shrink-0 text-theme-xs text-gray-400">{item.unit}</span>}
               </p>
             </div>
           </div>

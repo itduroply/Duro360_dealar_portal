@@ -104,7 +104,7 @@ export function buildDealerSample({ code, name }) {
     return {
       id: s.id, name: s.name, type: s.type, start: s.start, end: s.end, status: s.status,
       target: terms.target, rate: terms.rate, achieved, reached,
-      rule: `${terms.rate}% of purchase value on reaching Rs ${terms.target} Lacs in the scheme period.`,
+      rule: `${terms.rate}% of purchase value on reaching ₹${terms.target} Lakh in the scheme period.`,
     };
   });
 
