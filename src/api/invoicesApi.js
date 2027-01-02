@@ -3,6 +3,10 @@ import { supabase } from '../lib/supabaseClient';
 const DOCUMENT_COLUMNS = 'src_id, document_type, document_number, document_date, posting_date, sub_brand_name, basic_amount, tax_amount, net_amount';
 const PAGE_SIZE = 1000;
 
+// Closed years call an invoice 'Sale Invoice'; the current year calls it
+// 'Sales Invoice'. Use one name, or old invoices are taken for credit notes.
+const historyDocumentType = (type) => (/^sales?\s+invoice$/i.test(type?.trim() ?? '') ? 'Sales Invoice' : type);
+
 // The signed-in Dealer's invoice and credit note rows, exactly as stored: one
 // row per line, nothing added up. dealer_sales is a copy of App Launcher's
 // `sales` that public.sync_sales() refreshes every 15 minutes (see
@@ -57,7 +61,7 @@ export const invoicesApi = {
     return rows.map((d) => ({
       id: `h${d.src_id}`,
       financialYear: d.financial_year,
-      documentType: d.document_type,
+      documentType: historyDocumentType(d.document_type),
       documentNo: d.document_number,
       subBrand: null,
       documentDate: d.document_date,

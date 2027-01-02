@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ModulePage, { KpiStrip } from '../../components/ModulePage/ModulePage.jsx';
 import DataTable from '../../components/ModulePage/DataTable.jsx';
 import Alert from '../../components/common/Alert.jsx';
+import DateField from '../../components/common/DateField.jsx';
 import { invoicesApi } from '../../api/invoicesApi.js';
 import { receiptsApi } from '../../api/receiptsApi.js';
 import { useDealerPortal } from './useDealerPortal.js';
@@ -17,6 +18,23 @@ const TYPE_STYLE = {
   Payment: 'bg-success-50 text-success-700',
 };
 
+// Current-year documents plus closed years. History has one row per item, so
+// its lines are added up per document. A document found in both is taken from
+// the current copy only, so it is never counted twice.
+function mergeDocuments(current, historyLines) {
+  const keyOf = (d) => `${d.documentType}|${d.documentNo}`;
+  const currentKeys = new Set(current.map(keyOf));
+  const older = new Map();
+  historyLines.forEach((l) => {
+    const key = keyOf(l);
+    if (currentKeys.has(key)) return;
+    const d = older.get(key) ?? { documentNo: l.documentNo, documentType: l.documentType, documentDate: l.documentDate, net: 0 };
+    d.net += l.net;
+    older.set(key, d);
+  });
+  return [...current, ...older.values()];
+}
+
 // Debit = the Dealer owes Duroply more (invoice). Credit = the Dealer owes
 // less (payment, credit note, sales return). App Launcher may store credits
 // as negative or positive amounts, so credits are shown as positive numbers.
@@ -26,7 +44,7 @@ function buildEntries(documents, receiptLines) {
     .map((d) => {
       const isInvoice = d.documentType === 'Sales Invoice';
       return {
-        id: `doc-${d.documentNo}`,
+        id: `doc-${d.documentType}-${d.documentNo}`,
         date: d.documentDate,
         type: isInvoice ? 'Invoice' : 'Credit Note',
         ref: d.documentNo,
@@ -78,7 +96,8 @@ const COLUMNS = [
 
 // Every invoice, credit note and payment on the Dealer's account, newest
 // first. Invoices and credit notes come from the copy of App Launcher's
-// `sales`, payments from its `receipts` (both refreshed every 15 minutes).
+// `sales` (current year) and `sales_data` (closed years), payments from its
+// `receipts`.
 // There is no running balance here: the amount due is on the Outstanding page.
 export default function DealerTransactions() {
   const { dealer } = useDealerPortal();
@@ -91,10 +110,10 @@ export default function DealerTransactions() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([invoicesApi.listDocuments(), receiptsApi.listMine(), receiptsApi.lastSynced()])
-      .then(([documents, receipts, synced]) => {
+    Promise.all([invoicesApi.listDocuments(), invoicesApi.listHistory(), receiptsApi.listMine(), receiptsApi.lastSynced()])
+      .then(([documents, history, receipts, synced]) => {
         if (cancelled) return;
-        setEntries(buildEntries(documents, receipts));
+        setEntries(buildEntries(mergeDocuments(documents, history), receipts));
         setLastSynced(synced);
       })
       .catch((err) => !cancelled && setError(err.message || 'Could not load your transactions.'))
@@ -109,29 +128,13 @@ export default function DealerTransactions() {
     () => allEntries.filter((e) => (!startDate || e.date.slice(0, 10) >= startDate) && (!endDate || e.date.slice(0, 10) <= endDate)),
     [allEntries, startDate, endDate],
   );
+  // Newest first by default. With a From date the list starts at that date.
+  const tableRows = useMemo(() => (startDate ? [...entries].reverse() : entries), [entries, startDate]);
   const has = entries.length > 0;
   const dateRangeFilter = (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2 text-sm text-gray-600">
-        From
-        <input
-          type="date"
-          value={startDate}
-          max={endDate || undefined}
-          onChange={(e) => setStartDate(e.target.value)}
-          className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10"
-        />
-      </label>
-      <label className="flex items-center gap-2 text-sm text-gray-600">
-        To
-        <input
-          type="date"
-          value={endDate}
-          min={startDate || undefined}
-          onChange={(e) => setEndDate(e.target.value)}
-          className="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10"
-        />
-      </label>
+      <DateField label="From" value={startDate} max={endDate} onChange={setStartDate} />
+      <DateField label="To" value={endDate} min={startDate} onChange={setEndDate} />
       {(startDate || endDate) && (
         <button
           type="button"
@@ -173,7 +176,7 @@ export default function DealerTransactions() {
         ]}
       />
       <DataTable
-        rows={entries}
+        rows={tableRows}
         tabs={['All', 'Invoice', 'Credit Note', 'Payment']}
         tabField="type"
         searchPlaceholder="Search reference or particulars"
